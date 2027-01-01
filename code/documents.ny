@@ -10,6 +10,7 @@ import nil.std.nildata
 import anomalous.editor
 import outline
 import compiler_checks
+import guest.routes
 
 # A WebView message can be up to 1 MiB. Reserve space for JSON escaping,
 # metadata and the (separately bounded) outline.
@@ -151,13 +152,16 @@ end fn
 
 # Save As is always an exclusive create. A failed save never rebinds the tab.
 pub fn save_tab(tab: buffer, body: text, destination: text) -> text
-  if tab.mode == "Hivemind" or document_mode(destination) == "Hivemind" then
+  let mode: i32 = if destination == "" then 0 else 1 end if
+  let policy = text_save_policy(tab.mode, document_mode(destination), tab.eol, mode)
+  if policy == "binary" then
     return problem(tab.id, "Hivemind is binary source. Text saves are disabled.", true)
   end if
-  if tab.eol == "Mixed" and destination == "" then
+  if policy == "separate" then
     return problem(tab.id, "Mixed line endings. Use Save As to create an LF copy.", true)
   end if
-  let bytes = if tab.eol == "CRLF" then replace(body, "\n", "\r\n") else body end if
+  if policy != "LF" and policy != "CRLF" then return problem(tab.id, "Unsupported line endings.", true) end if
+  let bytes = if policy == "CRLF" then replace(body, "\n", "\r\n") else body end if
   if bytes.len() > max_text then return problem(tab.id, "The encoded file exceeds 128 KiB.", true) end if
   let mut selected = tab.document
   if destination != "" then
@@ -185,7 +189,7 @@ pub fn save_tab(tab: buffer, body: text, destination: text) -> text
   tab.name = saved.document.name
   tab.path = combine(saved.document.directory, tab.name)
   tab.mode = document_mode(tab.name)
-  if tab.eol == "Mixed" then tab.eol = "LF" end if
+  tab.eol = policy
   return "{\"type\":\"saved\"" + metadata(tab) + index_fields(tab, body) + "}"
 end fn
 

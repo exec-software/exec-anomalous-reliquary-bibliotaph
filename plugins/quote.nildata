@@ -1,0 +1,11 @@
+nildata 1
+# Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+# SPDX-License-Identifier: MIT
+object
+  schema is "bibliotaph.plugin.v1"
+  id is "quote"
+  title is "Quote each line"
+  action is "lines"
+  before is "> "
+  after is ""
+end object

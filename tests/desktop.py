@@ -75,13 +75,15 @@ def save_and_check(app, path, expected):
 
 
 @contextmanager
-def editor(path, *others, reading=False):
+def editor(path, *others, reading=False, plugin_dir=None):
     env = dict(os.environ, GDK_BACKEND="x11", GDK_SCALE="1", GSK_RENDERER="cairo",
                GTK_A11Y="none", GSETTINGS_BACKEND="memory", HOME=str(path.parent),
                XDG_CACHE_HOME=str(path.parent / "cache"), XDG_CONFIG_HOME=str(path.parent / "config"),
                XDG_DATA_HOME=str(path.parent / "data"), XDG_STATE_HOME=str(path.parent / "state"))
-    for name in ("WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS", "BIBLIOTAPH_MODEL"):
+    for name in ("WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS", "BIBLIOTAPH_MODEL", "BIBLIOTAPH_PLUGIN_DIR"):
         env.pop(name, None)
+    if plugin_dir is not None:
+        env["BIBLIOTAPH_PLUGIN_DIR"] = str(plugin_dir)
     args = [ROOT / "bibliotaph", "--read" if reading else "--", path, *others]
     app = subprocess.Popen(args, cwd=ROOT, env=env)
     try:
@@ -175,9 +177,117 @@ def notebook(folder):
             raise AssertionError("Returning to the first page changed the second")
 
 
+def plugin_reload(folder):
+    plugins = folder / "commands"
+    plugins.mkdir()
+    command = plugins / "quote.nildata"
+    seed = (ROOT / "plugins" / command.name).read_text(encoding="utf-8")
+    command.write_text(seed, encoding="utf-8")
+    path = folder / "Reload.md"
+    initial = "# Changes · Café\n".encode()
+    path.write_bytes(initial)
+
+    with editor(path, plugin_dir=plugins) as (app, _):
+        def run_first():
+            key("ctrl+shift+p")
+            require_open(app, 0.2)
+            key("Return")
+            require_open(app, 0.2)
+
+        def update(source):
+            command.write_text(source, encoding="utf-8")
+            # The host polls the directory every 1.2 seconds.
+            require_open(app, 1.8)
+
+        type_text("original")
+        key("shift+Home")
+        run_first()
+        key("ctrl+End")
+        key("Return")
+        update(seed.replace('before is "> "', 'before is "reloaded: "'))
+        run_first()
+        type_text("changed")
+        key("Return")
+        # An interrupted rewrite must retain the last valid command.
+        update("nildata 1\nobject\n")
+        run_first()
+        type_text("retained")
+        key("Return")
+        update(seed.replace('before is "> "', 'before is "restored: "'))
+        run_first()
+        type_text("recovered")
+        key("Return")
+        command.unlink()
+        require_open(app, 1.8)
+        run_first()
+        key("Escape")
+        require_open(app, 0.2)
+        type_text("removed")
+        if path.read_bytes() != initial:
+            raise AssertionError("Reloading a command wrote the unsaved buffer")
+        expected = initial + b"> original\nreloaded: changed\nreloaded: retained\nrestored: recovered\nremoved"
+        save_and_check(app, path, expected)
+        key("ctrl+q")
+        require_closed(app)
+
+
+def connected_views(folder):
+    notebook = folder / "Desk"
+    notebook.mkdir()
+    first = notebook / "Alpha.md"
+    second = notebook / "Beta.md"
+    third = notebook / "Gamma.md"
+    first.write_bytes(b"# Alpha\n\n- [ ] Review\n\nSee [[Beta]].\n")
+    second.write_bytes(b"# Beta\n\nOne quartz phrase.\n\nSee [[Alpha|first]].\n")
+    third.write_bytes(b"# Gamma\n\nThe unopened chrysalis.\n")
+    with editor(notebook, first) as (app, _):
+        def select(shortcut, query):
+            key(shortcut)
+            require_open(app, 0.25)
+            type_text(query)
+            key("Return")
+            require_open(app, 0.6)
+
+        key("ctrl+e")
+        key("Tab")
+        key("space")
+        key("ctrl+z")
+        key("ctrl+shift+z")
+        key("ctrl+e")
+        key("ctrl+End")
+        type_text("unsaved scratch")
+        # Neuron can open another page without losing the original draft.
+        key("ctrl+g")
+        require_open(app, 0.6)
+        select("ctrl+l", "Beta")
+        key("ctrl+End")
+        type_text("visited")
+        save_and_check(app, second, b"# Beta\n\nOne quartz phrase.\n\nSee [[Alpha|first]].\nvisited")
+        # The search result opens at exactly the matching span on a closed page.
+        select("ctrl+k", "chrysalis")
+        type_text("butterfly")
+        save_and_check(app, third, b"# Gamma\n\nThe unopened butterfly.\n")
+        select("ctrl+p", "Beta")
+        # Backlinks lead to the matching source line in the live Alpha page.
+        key("ctrl+shift+k")
+        require_open(app, 0.5)
+        key("Return")
+        require_open(app, 0.4)
+        key("ctrl+alt+p")
+        require_open(app, 0.3)
+        type_text("Proof. ")
+        select("ctrl+k", "scratch")
+        type_text("notes")
+        save_and_check(app, first, b"# Alpha\n\n- [x] Review\n\nProof. See [[Beta]].\nunsaved notes")
+        key("ctrl+q")
+        require_closed(app)
+
+
 if __name__ == "__main__":
     check_display()
     with tempfile.TemporaryDirectory(prefix="bibliotaph-") as temporary:
         exercise(Path(temporary) / "Sample note.md")
         notebook(Path(temporary))
-    print("Desktop save, quit, conflict, reading view and Stage checks passed")
+        plugin_reload(Path(temporary))
+        connected_views(Path(temporary))
+    print("Desktop save, quit, conflict, Stage, plugins, tasks, Neuron, search, backlinks and Proof checks passed")

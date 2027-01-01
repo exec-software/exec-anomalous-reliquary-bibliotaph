@@ -5,6 +5,13 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const icons = {
+  plugins:'M3 3h5v5H3z M10 10h5v5h-5z M3 10h5v5H3z M12.5 2v6 M9.5 5h6',
+  browse:'M1 2h10v3 M1 2v13h5 M4 2v13 M14 10a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M13 13l3 3',
+  write:'M2 2h14v14H2z M9 2v14 M9 9h7',
+  proof:'M2 3h14v12H2z M9 3v12 M4.5 6h2 M4.5 9h2 M12 6h1.5 M12 9h1.5 M12 12h1.5',
+  connect:'M5 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M16 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M11 14a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M5 5h7 M4 7l4 5 M13 7l-3 5',
+  bond:'M6 11l6-6 M7 6l-4 4a3.5 3.5 0 0 0 5 5l3-3 M11 12l4-4a3.5 3.5 0 0 0-5-5L7 6',
+  cut:'M1 9h4V5 M17 9h-4v4 M3 15l4-4 M11 7l4-4',
   prevpage:'M15 9H3 M8 4L3 9l5 5',nextpage:'M3 9h12 M10 4l5 5-5 5',
   book:'M4 2h11v14H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M6 2v14 M10 2v6l1.5-1L13 8V2',
   rescan:'M15 8A6 6 0 1 0 14 13 M11 8h4V4',
@@ -74,6 +81,7 @@ function activate(d,focus=true) {
   if(focus)focusBody(d);
   draw(d);
   showPath(d);
+  deliverCard(d);
 }
 function jump(d,line) {
   activate(d);
@@ -90,7 +98,7 @@ function jump(d,line) {
 function noteKey(file) {return file.split('#')[0].replace(/\.(md|markdown)$/i,'')}
 function follow(d,target) {
   const [key,heading]=target.split('#');
-  if (!key) return goHeading(d,heading);
+  if (!key) return goHeading(docs.get(d.id)||d,heading);
   send('follow',d,target);
 }
 function goHeading(d,heading) {
@@ -101,6 +109,7 @@ function goHeading(d,heading) {
 function navigation() {
   const d=current;
   if(!d) return;
+  $('allBacks').disabled=d.mode!=='Markdown'||!d.path;
   for (const id of ['outline','links','backs']) $(id).replaceChildren();
   $('symbols').textContent=codeMode(d)?'Symbols':'Outline';
   for (const [label,line,target] of d.rows) {
@@ -108,7 +117,7 @@ function navigation() {
     else $('outline').append(row(label,line,()=>jump(d,line)));
   }
   for (const item of docs.values()) {
-    if(item===d || !d.path || item.dir!==d.dir || d.mode!=='Markdown') continue;
+    if(item===d || item.mode!=='Markdown' || !d.path || item.dir!==d.dir || d.mode!=='Markdown') continue;
     const link=item.rows.find(([,,target])=>target && noteKey(target)===noteKey(d.name));
     if(link) $('backs').append(row(item.name,'back',()=>jump(item,link[1])));
   }
@@ -191,10 +200,11 @@ function create(data) {
     clearTimeout(d.timer);
     d.timer=setTimeout(()=>{
       if(encoder.encode(edit.value).length<=16384) send('outline',d,edit.value);
-      else {d.rows=[]; d.partial=true; navigation()}
+      else {d.rows=[]; d.partial=true; navigation();deliverCard(d)}
     },300);
     if(!$('search').hidden) countMatches();
     showPath(d);
+    deliverCard(d);
   };
   edit.onscroll=()=>sync(d);
   edit.onkeydown=e=>{
@@ -215,6 +225,7 @@ function create(data) {
 }
 function confirmDiscard(message,action) {
   if($('confirm').open) return;
+  for(const box of document.querySelectorAll('dialog[open]'))box.close();
   $('confirm').querySelector('h3').textContent='Discard unsaved changes?';
   $('confirm').querySelector('p').textContent=message;
   $('confirm').showModal(); $('cancel').focus();
@@ -224,7 +235,7 @@ $('cancel').onclick=()=>$('confirm').close();
 function closeTab(d) {
   const close=()=>{
     const order=Array.from(docs.values()), i=order.indexOf(d);
-    clearTimeout(d.timer); send('close',d); docs.delete(d.id); d.page.remove();
+    clearTimeout(d.timer); send('close',d); docs.delete(d.id); d.page.remove();pageRemoved(d);
     if(stage===d)stage=null;
     if(automatic)arrange();
     if(!docs.size) {current=null;send('new');refresh()}
@@ -297,9 +308,13 @@ $('previous').onclick=()=>find(true); $('next').onclick=()=>find();
 $('dismiss').onclick=()=>{$('search').hidden=true;current?.edit.focus()};
 document.addEventListener('selectionchange',()=>{if(current) position(current)});
 document.addEventListener('keydown',e=>{
-  if($('confirm').open) return;
+  if(document.querySelector('dialog[open]')) return;
+  if((e.ctrlKey||e.metaKey)&&e.altKey&&e.key.toLowerCase()==='p') {
+    e.preventDefault(); chooseView('proof');return;
+  }
   if(e.key==='Escape') {
     if(moving)cancelDrag();
+    else if(fullCard)expandCard(false);
     else if(!$('search').hidden)$('dismiss').click();
     else if(!$('output').hidden)hideOutput();
     else if(stage)toggleStage(stage);
@@ -310,8 +325,17 @@ document.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
   const key=(e.shiftKey?'shift+':'')+e.key.toLowerCase();
   if(key==='shift+f'&&current){e.preventDefault();toggleStage(current);return}
-  if(key==='e'&&current?.mode==='Markdown'){e.preventDefault();setReading(current,!current.reading);focusBody(current);return}
-  const action={'shift+o':'book',n:'add',o:'open',s:'save','shift+s':'saveas',f:'find',b:'sidebar','shift+b':'check','shift+e':'atoma'}[key];
+  if(key==='e'&&current?.mode==='Markdown'){
+    e.preventDefault();if(fullCard)expandCard(false);
+    setReading(current,!current.reading);focusBody(current);return;
+  }
+  if(key==='l'&&deskView==='connect'&&connected&&!stage){
+    e.preventDefault();$('nodeFilter').focus();$('nodeFilter').select();return;
+  }
+  if(key==='p'||key==='k'||key==='shift+k'){
+    e.preventDefault();showFinder(key==='p'?'pages':key==='k'?'search':'backlinks');return;
+  }
+  const action={'shift+p':'plugins',g:'connect','shift+o':'book',n:'add',o:'open',s:'save','shift+s':'saveas',f:'find',b:'sidebar','shift+b':'check','shift+e':'atoma'}[key];
   if(action){e.preventDefault();$(action).click()}
   if(key==='w'&&current){e.preventDefault();closeTab(current)}
   if(key==='q'){e.preventDefault();quit()}
@@ -319,23 +343,28 @@ document.addEventListener('keydown',e=>{
 function receive(m) {
   const d=docs.get(m.id);
   switch(m.type) {
+    case 'plugins': updatePlugins(m);break;
+    case 'selected':case 'results': finderEvent(m);break;
+    case 'graph': graphEvent(m);break;
     case 'reading':readNotes=true;break;
     case 'library':
-      shelf=m;section='';$('filter').value='';sections();pageList();
+      shelf=m;section='';$('filter').value='';sections();pageList();finderEvent(m);reloadLinks();
       if(shelf.partial)notice('Some items exceeded notebook limits.',true);
       break;
     case 'open': create(m); goHeading(current,m.heading); break;
     case 'pick': if(d){activate(d);goHeading(d,m.heading)} break;
-    case 'index': if(d){d.rows=m.rows; d.partial=m.partial;navigation()} break;
+    case 'index': if(d){d.rows=m.rows; d.partial=m.partial;navigation();finderEvent(m);deliverCard(d)} break;
     case 'saved':
       if(d && d.saving!==null){
         d.baseline=d.saving; d.saving=null; d.uncertain=false; d.draft=false;
         d.dirty=dirty(d);
         if(d.dirty) {m.rows=d.rows; m.partial=d.partial}
+        const renamed=d.path!==m.path;
         Object.assign(d,m);
+        if(renamed&&deskView==='connect')reloadLinks();
         d.edit.setAttribute('aria-label',m.name);d.page.classList.toggle('prose',!codeMode(d));
         d.bar.firstChild.replaceWith(glyph(codeMode(d)?'code':'file'));
-        setReading(d,d.reading);draw(d);refresh();notice(d.dirty?'Saved · newer changes remain':'Saved '+d.name);
+        setReading(d,d.reading);draw(d);refresh();deliverCard(d);notice(d.dirty?'Saved · newer changes remain':'Saved '+d.name);
       }break;
     case 'cancelled': if(d)d.saving=null;notice('Cancelled');break;
     case 'error':

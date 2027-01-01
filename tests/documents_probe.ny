@@ -64,6 +64,9 @@ fn main() -> i32
   event(open_tab(book, mixed, "", false), "open")
   event(save_tab(book.tabs[4], "a\nb\n", ""), "error")
   require(read_text(mixed).unwrap() == "a\r\nb\n", "silent line ending conversion")
+  let normalized = combine(root, "normalized.txt")
+  event(save_tab(book.tabs[4], "a\nb\n", normalized), "saved")
+  require(read_text(normalized).unwrap() == "a\nb\n" and read_text(mixed).unwrap() == "a\r\nb\n", "separate LF copy")
   for name in ["zero.dat", "broken.dat", "link.md", "huge.txt"]
     event(open_tab(book, combine(root, name), "", false), "error")
   end for

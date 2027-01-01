@@ -29,6 +29,7 @@ object
       item is "code"
       item is "docs"
       item is "examples"
+      item is "plugins"
       item is "scripts"
       item is "tests"
       item is "bibliotaph"

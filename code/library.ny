@@ -133,7 +133,7 @@ pub fn library_event(shelf: catalogue) -> text
     + ",\"dir\":" + quote(shelf.directory) + ",\"partial\":" + flag + ",\"items\":[" + items + "]}"
 end fn
 
-fn still_current(shelf: catalogue, item: library_item) -> bool
+pub fn still_current(shelf: catalogue, item: library_item) -> bool
   if not current_folder(shelf.directory, shelf.identity) then return false end if
   return item.section == "" or current_folder(item.directory, item.identity)
 end fn

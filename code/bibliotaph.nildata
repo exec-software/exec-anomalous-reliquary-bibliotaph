@@ -22,6 +22,24 @@ object
           item is "IDE"
         end array
       end object
+      ports is an array
+        item is an object
+          id is "draft"
+          title is "Current draft"
+          direction is "out"
+          accepts is an array
+            item is "text/plain"
+          end array
+        end object
+        item is an object
+          id is "links"
+          title is "Wiki links"
+          direction is "out"
+          accepts is an array
+            item is "text/plain"
+          end array
+        end object
+      end array
       verbs is an array
         item is an object
           id is "open"
@@ -59,6 +77,54 @@ object
         end object
       end array
     end object
+    item is an object
+      id is "org.anomalous.bibliotaph.preview"
+      kind is "card"
+      discovery is an object
+        title is "Markdown preview"
+        description is "Read a live projection of the active draft."
+        keywords is an array
+          item is "notes"
+        end array
+      end object
+      ports is an array
+        item is an object
+          id is "content"
+          title is "Draft to preview"
+          direction is "in"
+          accepts is an array
+            item is "text/plain"
+          end array
+        end object
+      end array
+      requires is an object
+        requiresPort is true
+      end object
+    end object
+    item is an object
+      id is "org.anomalous.bibliotaph.neuron"
+      kind is "card"
+      discovery is an object
+        title is "Neuron"
+        description is "Explore the active note and the other notes linked to it."
+        keywords is an array
+          item is "notes"
+        end array
+      end object
+      ports is an array
+        item is an object
+          id is "links"
+          title is "Markdown wiki links"
+          direction is "in"
+          accepts is an array
+            item is "text/plain"
+          end array
+        end object
+      end array
+      requires is an object
+        requiresPort is true
+      end object
+    end object
   end array
   views is an array
     item is an object
@@ -70,6 +136,30 @@ object
         arrangement is "stack"
         modules is an array
           item is "org.anomalous.bibliotaph.editor"
+        end array
+      end object
+    end object
+    item is an object
+      id is "proof"
+      title is "Proof"
+      description is "Edit and read the same note side by side."
+      lattice is an object
+        arrangement is "columns"
+        modules is an array
+          item is "org.anomalous.bibliotaph.editor"
+          item is "org.anomalous.bibliotaph.preview"
+        end array
+      end object
+    end object
+    item is an object
+      id is "connect"
+      title is "Neuron"
+      description is "Follow the links between notes in the notebook."
+      lattice is an object
+        arrangement is "columns"
+        modules is an array
+          item is "org.anomalous.bibliotaph.editor"
+          item is "org.anomalous.bibliotaph.neuron"
         end array
       end object
     end object

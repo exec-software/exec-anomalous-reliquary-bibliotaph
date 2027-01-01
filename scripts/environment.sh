@@ -11,3 +11,4 @@ export NILWEB_SRC=${NILWEB_SRC:-"$deps/web/src"}
 export NILWEBVIEW_SRC=${NILWEBVIEW_SRC:-"$deps/webview/src"}
 export NILWEBVIEW_PROVIDER=${NILWEBVIEW_PROVIDER:-"$deps/provider/native/libnilwebview.so"}
 export BIBLIOTAPH_IMPORTS="$void/imports"
+export BIBLIOTAPH_PLUGIN_DIR=${BIBLIOTAPH_PLUGIN_DIR:-"$root/plugins"}

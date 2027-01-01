@@ -47,17 +47,20 @@
 .note-reader :is(ol,ul) { padding-inline-start: 1.5em }
 .note-reader li { padding-inline-start: .13em; margin-block: .25em }
 .note-reader li::marker { color: var(--dim); font-variant-numeric: tabular-nums }
-.note-reader .note-task { list-style: none; position: relative }
+.source.task-write { position: absolute; inset: 0; opacity: 0; pointer-events: none }
+.note-reader .note-task { list-style: none; position: relative; min-height: 1.63em }
 .note-reader .note-task input {
   position: absolute;
   inset-inline-start: -1.35em;
-  top: .38em;
+  top: .28em;
   margin: 0;
-  width: .92em;
-  height: .92em;
+  width: 1.06em;
+  height: 1.06em;
   padding: 0;
   accent-color: var(--mark);
 }
+.note-reader .note-task input:enabled { cursor: pointer }
+.note-reader .note-task input:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px }
 .note-reader blockquote {
   border-inline-start: 2px solid var(--accent);
   padding-inline-start: .85em;

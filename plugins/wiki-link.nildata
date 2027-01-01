@@ -1,0 +1,11 @@
+nildata 1
+# Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+# SPDX-License-Identifier: MIT
+object
+  schema is "bibliotaph.plugin.v1"
+  id is "wiki-link"
+  title is "Link to a note"
+  action is "wrap"
+  before is "[["
+  after is "]]"
+end object

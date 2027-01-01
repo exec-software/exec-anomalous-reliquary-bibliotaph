@@ -24,32 +24,35 @@ function place(d,box) {
   const rect=constrain(box), root=d.page;
   Object.assign(root.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'});
   root.classList.toggle('compact',rect.w<465);
+  root.classList.toggle('slim',rect.w<675);
   root.classList.toggle('rolled',d.folded && !stage);
   root.classList.toggle('staged',d===stage);
-  root.hidden=!!stage && stage!==d;
+  root.hidden=stage?stage!==d:deskView!=='write'&&d!==current;
   sync(d);
 }
 function refreshDesk() {
+  syncLayout();
   const {w,h}=viewSize();
   if(!w||!h)return;
   for (const d of docs.values()) {
     const r=d.rect;
-    place(d,d===stage?{x:0,y:0,w,h}:{x:r.x*w,y:r.y*h,w:r.w*w,h:r.h*h});
+    place(d,d===stage||deskView!=='write'?{x:0,y:0,w,h}:{x:r.x*w,y:r.y*h,w:r.w*w,h:r.h*h});
     d.expand.title=d===stage?'Leave Stage (Esc)':'Stage (Ctrl+Shift+F)';
     d.expand.setAttribute('aria-label',d.expand.title);
-    d.fold.disabled=!!stage;
+    d.fold.disabled=!!stage||deskView!=='write';
     d.fold.title=d.folded?'Unroll':'Roll up';
     d.fold.setAttribute('aria-label',d.fold.title);
     d.fold.setAttribute('aria-expanded',String(!d.folded));
   }
   $('arrange').disabled=!!stage;
-  $('deskname').textContent=stage?'Stage':'Free desktop';
+  $('deskname').textContent=stage?'Stage':deskView==='write'?'Free desktop':'';
 }
 function setRect(d,x,y,width,height) {
   const {w,h}=viewSize();
   d.rect={x:x/w,y:y/h,w:width/w,h:height/h};
 }
 function arrange() {
+  if(deskView!=='write'){refreshDesk();return}
   automatic=true;
   const list=[...docs.values()], n=list.length;
   const {w,h}=viewSize();
@@ -88,7 +91,7 @@ function cancelDrag() {
   moving=null;d.page.classList.remove('dragging');refreshDesk();
 }
 function drag(e,d,resize) {
-  if(stage || e.button!==0 || e.target.closest('button') || (resize && d.folded))return;
+  if(stage || deskView!=='write' || e.button!==0 || e.target.closest('button') || (resize && d.folded))return;
   e.preventDefault();
   const f=field.getBoundingClientRect(), r=d.page.getBoundingClientRect();
   const before={x:r.left-f.left,y:r.top-f.top,w:r.width,h:d.folded?d.rect.h*f.height:r.height};
@@ -147,7 +150,7 @@ function mountCard(d) {
   bar.onkeydown=e=>{
     if(e.target!==bar||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key.toLowerCase()==='f'){toggleStage(d);return}
-    if(stage || !e.key.startsWith('Arrow'))return;
+    if(stage || deskView!=='write'||!e.key.startsWith('Arrow'))return;
     e.preventDefault();automatic=false;
     const dx=e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0;
     const dy=e.key==='ArrowUp'?-12:e.key==='ArrowDown'?12:0;
@@ -161,7 +164,7 @@ function mountCard(d) {
   d.page.addEventListener('pointerdown',()=>{if(d!==current)activate(d,false)},true);
   d.page.addEventListener('focusin',()=>{if(d!==current&&!d.page.hidden)activate(d,false)});
   reader.ondblclick=e=>{
-    if(e.target.closest('button,a'))return;
+    if(e.target.closest('button,a,input'))return;
     const line=Number(e.target.closest('[data-line]')?.dataset.line)||1;
     setReading(d,false); jump(d,line);
   };
@@ -222,10 +225,12 @@ function pageList() {
   $('filecount').textContent=seen.size;
   if(!seen.size)files.append(node('p','',term?'No matching pages':'No pages here'));
 }
-$('arrange').onclick=()=>{for(const d of docs.values())d.folded=false;arrange()};
+$('arrange').onclick=()=>{chooseView('write');for(const d of docs.values())d.folded=false;arrange()};
 $('filter').oninput=pageList;
 $('prevpage').onclick=()=>goBack(-1);$('nextpage').onclick=()=>goBack(1);
 $('book').onclick=()=>send('folder');
 $('rescan').onclick=()=>send('rescan');
+$('browse').onclick=()=>showFinder('search');
+$('allBacks').onclick=()=>showFinder('backlinks');
 field.ondblclick=e=>{if(e.target===field)send('new')};
 sections();

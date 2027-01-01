@@ -11,6 +11,10 @@ import nil.std.nildata
 import nil.std.ui
 import nilwebview
 import library
+import notebook_search
+import plugin_registry
+import nil.std.datetime.std_time
+import guest.routes
 import anomalous.html
 import anomalous.application
 import documents
@@ -31,9 +35,24 @@ struct desktop
   dialog: Option<Widget>
   saving: text
   snapshot: text
+  scan: Option<search_session>
+  graph: Option<search_session>
+  plugin_root: text
+  plugins: text
+  refresh_at: i64
   request_id: text
   request: Job
 end struct
+
+fn has_flow(app: Value, view: text, output: text, receiver: text, input: text) -> bool
+  let source = "org.anomalous.bibliotaph.editor"
+  let target = "org.anomalous.bibliotaph." + receiver
+  if select_view(app, view).is_error() or not compatible_ports(app, source, output, app, target, input) then return false end if
+  let producer = plan_port(app, source, output, "desktop", "editor-1")
+  let consumer = plan_port(app, target, input, "desktop", receiver + "-1")
+  if producer.is_error() or consumer.is_error() or not consumer.unwrap().owner.needs_port then return false end if
+  return route_destination(route_for_view(view), output, producer.unwrap().content_type) == receiver + "." + input
+end fn
 
 fn validate_package(path: text) -> text
   let source = read_text(path)
@@ -44,6 +63,10 @@ fn validate_package(path: text) -> text
   if plan.is_error() then return plan.unwrap_error() end if
   if plan.unwrap().surface != "card" or select_view(app.unwrap(), "write").is_error() then
     return "Expected the Bibliotaph editor card and Write view."
+  end if
+  if route_for_view("write") != 1 or not has_flow(app.unwrap(), "proof", "draft", "preview", "content") or
+      not has_flow(app.unwrap(), "connect", "links", "neuron", "links") then
+    return "Expected Bibliotaph's Proof and Neuron card connections."
   end if
   return ""
 end fn
@@ -107,6 +130,8 @@ fn show_library(ui: desktop, path: text)
     ui.updates.push(problem("", scanned.unwrap_error(), false))
     return
   end if
+  ui.scan = Option.None
+  ui.graph = Option.None
   ui.shelf = scanned.unwrap()
   ui.updates.push(library_event(ui.shelf))
 end fn
@@ -120,6 +145,24 @@ fn command(ui: desktop, payload: text)
   let data = field_text(item, "body")
   if data.is_none() then return end if
   let body = data.unwrap()
+  let request = field_text(item, "request").unwrap_or("")
+  if request.len() > 48 then return end if
+  if action == "reload" then ui.refresh_at = 0 ui.plugins = "" return end if
+  if action == "stop-search" then ui.scan = Option.None return end if
+  if action == "stop-graph" then ui.graph = Option.None return end if
+  if action == "graph" then
+    ui.graph = Option.Some(start_graph(ui.shelf, ui.book, request))
+    return
+  end if
+  if action == "search" or action == "backlinks" then
+    let mut linked = ""
+    if action == "backlinks" then
+      let origin = lookup(ui.book, id)
+      if origin.is_some() and origin.unwrap().mode == "Markdown" then linked = origin.unwrap().path end if
+    end if
+    ui.scan = Option.Some(start_search(ui.shelf, ui.book, request, body, linked))
+    return
+  end if
   if action == "folder" then choose(ui, "", "notebook", "") return end if
   if action == "rescan" then
     if ui.shelf.directory != "" then
@@ -135,7 +178,12 @@ fn command(ui: desktop, payload: text)
     return
   end if
   if action == "choice" then
-    ui.updates.push(open_choice(ui.book, ui.shelf, body))
+    let result = open_choice(ui.book, ui.shelf, body)
+    if request == "" then
+      ui.updates.push(result)
+    else
+      ui.updates.push("{\"type\":\"selected\",\"request\":" + quote(request) + ",\"result\":" + result + "}")
+    end if
     return
   end if
   if action == "quit" then ui.quit = true return end if
@@ -191,6 +239,29 @@ fn initial_tabs(ui: desktop)
   if i < arg_count() then ui.updates.push(problem("", "Only the first 32 files were considered.", false)) end if
 end fn
 
+# Process one bounded slice at a time, preferring direct searches to the
+# background graph. No result queue can build up behind a busy surface.
+fn pump_desk(ui: desktop)
+  let now = nil.std.datetime::monotonic_milliseconds()
+  if now >= ui.refresh_at then
+    ui.refresh_at = now + 1200
+    let snapshot = plugin_event(ui.plugin_root)
+    if snapshot != ui.plugins then
+      ui.plugins = snapshot
+      ui.updates.push(snapshot)
+      return
+    end if
+  end if
+  let task = if ui.scan.is_some() then ui.scan else ui.graph end if
+  if task.is_none() then return end if
+  let live = task.unwrap()
+  let event = search_step(live, ui.book)
+  if event != "" then ui.updates.push(event) end if
+  if not live.pending then
+    if live.graph then ui.graph = Option.None else ui.scan = Option.None end if
+  end if
+end fn
+
 fn pump(ui: desktop, page: text) -> text
   let host = nil.std.ui::poll_event(ui.window)
   if host.is_error() then return host.unwrap_error() end if
@@ -232,6 +303,7 @@ fn pump(ui: desktop, page: text) -> text
     ui.request = assistant::poll(ui.request)
     if not ui.request.pending then reply(ui) end if
   end if
+  if ui.visible and ui.operation == 0 and ui.updates.len() == 0 then pump_desk(ui) end if
   if ui.visible and ui.operation == 0 and ui.cursor < ui.updates.len() then
     let update = evaluate_function(ui.view.surface, "return receive(" + ui.updates[ui.cursor] + ");")
     if update.is_error() then return update.unwrap_error() end if
@@ -254,6 +326,8 @@ fn run(window: nil.std.ui::Window, page: text) -> text
   if view.is_error() then return view.unwrap_error() end if
   let ui = desktop { window: window, view: view.unwrap(), book: empty_notebook(), shelf: empty_library(), choosing_folder: false,
     visible: false, quit: false, updates: [], cursor: 0, operation: 0,
+    scan: Option.None, graph: Option.None, plugins: "", refresh_at: 0,
+    plugin_root: nil.std.system::get_environment_variable("BIBLIOTAPH_PLUGIN_DIR").unwrap_or(""),
     dialog: Option.None, saving: "", snapshot: "", request_id: "", request: assistant::idle() }
   let mut issue = ""
   while not ui.quit and issue == ""

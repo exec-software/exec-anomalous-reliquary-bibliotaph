@@ -1,9 +1,76 @@
 // Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
 // SPDX-License-Identifier: MIT
 
+// WebKit shares native undo history between fields. Only direct undo/redo
+// from the reader while its own task changes are at the top of that history.
+// Keep counts, never copies of the user's notes or a second edit history.
+let lastTaskEdits = null;
+document.addEventListener('input', event => {
+  if (!event.target.closest('.task-write, input[type="checkbox"]')) lastTaskEdits = null;
+}, true);
+
+// The hidden source must participate in layout for WebKit to apply native
+// commands. Keep it out of the reading layout and restore both selections.
+function editNoteTask(d, focus, command, offset, mark) {
+  const {edit, source, reader} = d;
+  if (edit.readOnly || edit.disabled) return false;
+  const before = edit.value;
+  const range = [edit.selectionStart, edit.selectionEnd, edit.selectionDirection];
+  const selection = window.getSelection();
+  const selected = !selection.isCollapsed && reader.contains(selection.anchorNode) &&
+    reader.contains(selection.focusNode) &&
+    [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
+  const top = reader.scrollTop, left = reader.scrollLeft, hidden = source.hidden;
+  const editTop = edit.scrollTop, editLeft = edit.scrollLeft;
+  let notified = false;
+  const received = () => { notified = true };
+  source.classList.add('task-write');
+  source.hidden = false;
+  try {
+    edit.focus({preventScroll:true});
+    if (document.activeElement !== edit) return false;
+    if (command === 'insertText') edit.setSelectionRange(offset, offset + 1);
+    edit.addEventListener('input', received);
+    document.execCommand(command, false, mark);
+    if (edit.value === before) return false;
+    if (!notified) edit.dispatchEvent(new Event('input', {bubbles:true}));
+    return true;
+  } finally {
+    edit.removeEventListener('input', received);
+    edit.setSelectionRange(...range);
+    edit.scrollTop = editTop;
+    edit.scrollLeft = editLeft;
+    source.hidden = hidden;
+    source.classList.remove('task-write');
+    focus.focus({preventScroll:true});
+    if (selected) selection.setBaseAndExtent(...selected);
+    reader.scrollTop = top;
+    reader.scrollLeft = left;
+  }
+}
+
 // Reading is a projection of the live buffer. Never parse note content as HTML.
 function renderNote(d) {
-  const lines = d.edit.value.split(/\r\n|[\r\n]/);
+  // Textarea offsets count UTF-16 units and the browser normalizes CRLF to LF.
+  let rendered = d.edit.value;
+  const lines = rendered.split('\n');
+  const starts = [0], tasks = [];
+  for (const line of lines) starts.push(starts[starts.length - 1] + line.length + 1);
+
+  d.reader.onkeydown = event => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    const command = key === 'y' || event.shiftKey ? 'redo' : 'undo';
+    if (!lastTaskEdits || lastTaskEdits !== d.taskEdits || !lastTaskEdits[command]) return;
+    if (editNoteTask(d, event.target, command)) {
+      lastTaskEdits[command]--;
+      lastTaskEdits[command === 'undo' ? 'redo' : 'undo']++;
+      rendered = d.edit.value;
+      for (const {check, offset} of tasks) check.checked = rendered[offset] !== ' ';
+    }
+  };
   const page = document.createDocumentFragment();
   const block = (tag, index, parent = page) => {
     const element = document.createElement(tag);
@@ -108,12 +175,28 @@ function renderNote(d) {
       if (task) {
         const check = document.createElement('input');
         check.type = 'checkbox';
-        check.disabled = true;
+        check.disabled = d.edit.readOnly;
         check.checked = task[1] !== ' ';
-        check.setAttribute('aria-label', check.checked ? 'Completed' : 'Open');
+        // Replace only the character inside the brackets. Keep list markers,
+        // whitespace, numbering, linked labels and uppercase completion marks.
+        const offset = starts[i] + line.length - bullet[2].length + 1;
+        const completed = task[1] === 'X' ? 'X' : 'x';
+        tasks.push({check, offset});
+        check.ondblclick = event => event.stopPropagation();
+        check.onchange = () => {
+          if (d.edit.value !== rendered) { renderNote(d); return }
+          const mark = check.checked ? completed : ' ';
+          if (editNoteTask(d, check, 'insertText', offset, mark)) {
+            const undo = lastTaskEdits && lastTaskEdits === d.taskEdits ? lastTaskEdits.undo : 0;
+            d.taskEdits = lastTaskEdits = {undo:undo + 1, redo:0};
+            rendered = d.edit.value;
+          }
+          check.checked = rendered[offset] !== ' ';
+        };
         li.className = 'note-task';
         li.append(check);
         inline(li, task[2]);
+        check.setAttribute('aria-label', li.textContent.trim() || 'Task on line ' + (i + 1));
       } else {
         inline(li, bullet[2]);
       }

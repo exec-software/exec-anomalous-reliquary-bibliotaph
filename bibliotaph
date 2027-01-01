@@ -5,10 +5,11 @@ set -euo pipefail
 source "$(dirname "$(readlink -f "$0")")/scripts/environment.sh"
 view=edit
 case ${1:-} in
+  targets) shift; exec bash "$root/scripts/targets.sh" "$@" ;;
   register|unregister) exec python3 -B "$root/scripts/desktop.py" "$1" ;;
   deps) exec "$root/scripts/dependencies.sh" ;;
   build|test) exec "$root/scripts/build.sh" "$1" ;;
-  --help|-h) echo 'Usage: bibliotaph [--read] [--] [FOLDER] [FILE ...] | demo | check FILE | deps | build | test | register | unregister'; exit ;;
+  --help|-h) echo 'Usage: bibliotaph [--read] [--] [FOLDER] [FILE ...] | demo | check FILE | targets [--elf | --boot] | deps | build | test | register | unregister'; exit ;;
   --read) view=read; shift; if [[ ${1:-} == -- ]]; then shift; fi ;;
   demo) view=read; set -- "$root/examples" "$root/examples/Field notes.md" "$root/examples/Signal.md" "$root/examples/interval.ny" ;;
   check) [[ $# == 2 ]] || { echo 'Usage: bibliotaph check FILE' >&2; exit 2; }

@@ -7,7 +7,8 @@ compiler, pkg-config, jq, Python 3.12 and development headers for GTK4
 and WebKitGTK 6.0 (2.44 or later). For example, the GTK packages on
 Ubuntu 24.04 are `libgtk-4-dev` and `libwebkitgtk-6.0-dev`.
 
-Point `NIL_SDK` at an absolute directory containing the NIL executables,
+Use an LLVM-enabled build for the paired tests. Point `NIL_SDK` at an
+absolute directory containing the NIL executables,
 `nilstd/` and `hive.zip`. Keep the variable set for both builds and
 launches. The default is `.execute/djinn-runtime/nil-sdk` in this checkout.
 
@@ -73,8 +74,36 @@ the open pages. The dots in **All pages** mark the ones already open.
 
 Write `[[Signal#Timing|the timing notes]]` to link to a heading in a
 sibling Markdown file. Follow the link in reading view or use the Links
-list. Backlinks come from other open notes in that folder. Double-click
-a paragraph to edit its source.
+list. The sidebar shows open backlinks. The magnifier beside Backlinks
+also scans the selected notebook for unopened siblings. Double-click a
+paragraph to edit its source. In reading view, select a task checkbox
+to change its Markdown marker. Undo and redo use the active editor.
+
+## Views and search
+
+**Write** keeps the free desktop. **Proof** connects the active text
+draft to a read-only Markdown preview. **Neuron** connects the note's
+wiki links to a map that includes unopened Markdown pages. The two
+companion cards use the same editor as Write. Drag their divider or
+focus it and use the arrow keys. Disconnect with the link button, then
+reconnect to use the latest data. The expand button fills the workspace
+with the companion. Escape restores the pair.
+
+In Neuron, click a circle to open its note, drag it to pin its position,
+drag empty space to pan and scroll to zoom. Fit frames all visible notes.
+Nearby filters to direct neighbors. Type part of a name in the graph
+filter and press Enter to open the first match. Use Refresh to reread
+links after outside changes. Only supported sibling links appear. The
+graph coalesces reciprocal edges, skips self-links and displays up to
+1,600 connections. An incomplete index is labeled Partial.
+
+Quick open searches names without reading contents. Notebook text
+search reads closed files on demand, uses the current text of open
+pages, folds ASCII letter case and matches other UTF-8 bytes exactly.
+Each search accepts a single line up to 128 bytes. It shows up to three
+matching lines per file and 80 results overall. Choose a result to
+select the first match on that line. The graph and backlinks use the
+same Markdown index as the outline.
 
 Run `./bibliotaph register` to add the built checkout to the current
 user's application menu and **Open With** for text and Markdown. Existing
@@ -88,6 +117,11 @@ checkout.
 | New page, open file, open notebook | Ctrl+N, Ctrl+O, Ctrl+Shift+O |
 | Save, save under a new name | Ctrl+S, Ctrl+Shift+S |
 | Read or edit Markdown | Ctrl+E |
+| Open a page by name, search notebook text | Ctrl+P, Ctrl+K |
+| Find backlinks, including closed notes | Ctrl+Shift+K |
+| Show Neuron, find a node | Ctrl+G, Ctrl+L |
+| Show Proof | Ctrl+Alt+P |
+| Run or manage [command plugins](plugins.md) | Ctrl+Shift+P |
 | Back, forward | Alt+Left, Alt+Right |
 | Show or hide the sidebar | Ctrl+B |
 | Stage the active page, return to the desk | Ctrl+Shift+F, Esc |
@@ -106,7 +140,7 @@ current session.
 
 - Open up to 32 files. Use NUL-free UTF-8 up to 128 KiB. The Hivemind
   inspector accepts up to 1 MiB. Outline and link indexing cover files
-  up to 16 KiB and show at most 128 entries.
+  up to 16 KiB and show at most 128 entries. Proof accepts 64 KiB.
 - The notebook lists metadata for up to 256 pages in the root and 16
   direct subfolders. Allow at most 512 entries in the root and
   256 per section. Hidden items, symbolic links and deeper folders are skipped.
@@ -134,10 +168,16 @@ BIBLIOTAPH_GUI_TEST=1 ./bibliotaph test
 ```
 
 The first command builds and runs the manifest, notebook, document,
-language, binary inspector and synthetic Beholdd checks. It needs no
-model weights. The second adds a disposable Xvfb desktop and requires
+language, plugin, wiring, binary inspector and synthetic Beholdd checks.
+It compares routing and save decisions on the VM and native Linux, then
+builds the freestanding guest object. It needs no model weights. The second adds a disposable Xvfb desktop and requires
 `xvfb-run`, `xauth` and `xdotool`. It exercises save conflicts, dirty
-quit, reading view, Stage and independent saves. The Djinn package is a
+quit, reading view, Stage, independent saves, plugin hot replacement
+and navigation through Neuron, search and Proof. With a prepared OS tree
+and `ANOMALOUS_ROOT`, add `BIBLIOTAPH_GUEST_TEST=1` to boot the console
+task under QEMU and compare its output. See [both targets](targets.md).
+
+The Djinn package is a
 source archive. The Git checkout includes the starter tools. In an
 unpacked source archive, use the `./bibliotaph deps`, `./bibliotaph build`
 and `./bibliotaph test` commands directly.
@@ -149,3 +189,6 @@ and `./bibliotaph test` commands directly.
 - [Ny and Hivemind selection requests](adr/0023-selection-assistant.md)
 - [Compiler checks and Hivemind inspection](adr/0024-compiler-diagnostics.md)
 - [Free desktop and notebook sections](adr/0025-notebook-desktop.md)
+- [Views, link graph and notebook search](adr/0026-linked-views.md)
+- [Hot replacement of command plugins](adr/0027-plugin-reload.md)
+- [Paired Linux and Anomalous targets](adr/0028-paired-targets.md)
