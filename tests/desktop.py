@@ -293,9 +293,6 @@ def folder_picker(folder):
     selected = notebook / "Almanac.md"
     before = b"# Almanac\n"
     selected.write_bytes(before)
-    # GTK completes an unambiguous path all the way to its only file.
-    sibling = notebook / "Weather.md"
-    sibling.write_bytes(untouched)
 
     with editor(original) as (app, window):
         def wait_for_picker(visible):
@@ -323,12 +320,13 @@ def folder_picker(folder):
         wait_for_picker(False)
         key("ctrl+shift+o")
         wait_for_picker(True)
-        # A single paste avoids racing GTK's filename completion on spaces.
-        subprocess.run(["xsel", "--clipboard", "--input"], input=str(notebook), text=True,
+        # Suppress GTK completion into the folder's only file until both
+        # removal of the sentinel and acceptance can be queued together.
+        subprocess.run(["xsel", "--clipboard", "--input"], input=str(notebook.resolve()) + "!", text=True,
                        check=True, timeout=5)
         xdo("key", "--clearmodifiers", "--delay", "100", "ctrl+l", "ctrl+a", "ctrl+v")
         require_open(app, 0.5)
-        key("Return")
+        xdo("key", "--clearmodifiers", "--delay", "0", "BackSpace", "Return")
         wait_for_picker(False)
         key("ctrl+p")
         require_open(app, 0.25)
@@ -340,7 +338,7 @@ def folder_picker(folder):
         save_and_check(app, selected, before + b"from chosen folder")
         key("ctrl+q")
         require_closed(app)
-        if original.read_bytes() != untouched or sibling.read_bytes() != untouched:
+        if original.read_bytes() != untouched:
             raise AssertionError("Notebook selection or save changed an unrelated page")
 
 

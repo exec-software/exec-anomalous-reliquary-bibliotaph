@@ -11,7 +11,7 @@ different folder or satisfy a pending Save As operation.
 
 ## Decision
 
-Use [Dimension’s hosted folder API](https://github.com/exec-software/exec-anomalous-dimension/tree/7eca60422f9fd2aa9630603369ad855969153563/code/anomalous.folder)
+Use [Dimension’s hosted folder API](https://github.com/exec-software/exec-anomalous-dimension/tree/c71dfe2e0b695f1797ee22eb0d98ba2343f75130/code/anomalous.folder)
 and [NIL 3fed5594](https://github.com/exec-software/exec-nilf/tree/3fed55949064c092379cf12772c86057e7795b4c).
 The Ny host holds one native chooser at a time. Match its window and
 dialog before consuming a result. Only a selected path goes to the same
@@ -24,18 +24,22 @@ File and Save As requests keep their own result handling.
 
 ## Tradeoffs
 
-The folder and editor modules were published on independent Dimension
-branches. Stage each revision separately and expose just the required
-modules to the compiler and to Bibliotaph’s Check command. This adds
-one pinned checkout and requires a newer SDK. Guest folder admission
-remains a separate platform concern.
+The folder and editor modules first shipped on separate branches.
+The combined Dimension revision now stages the folder, editor, HTML,
+application and wiring modules together. The compiler and Bibliotaph’s
+Check command share that import directory. Cache Dimension by revision
+so an upgrade leaves older checkouts intact. This costs some disk space
+on upgrades and avoids copying modules between kits. The picker requires
+the newer NIL SDK. Guest folder admission remains a separate concern.
 
 ## Verification
 
 Run `./bibliotaph deps`, then `BIBLIOTAPH_GUI_TEST=1 ./bibliotaph test`.
 The isolated desktop test cancels and reopens the GTK picker, selects
-a notebook whose name includes spaces, opens a page by name and saves it.
-The starting page and a sibling must remain byte-for-byte intact. The
-catalogue tests cover replaced directories and stale choices. Run
+a one-file notebook whose name includes spaces, opens its page by name
+and saves it. The starting page outside the notebook must remain
+byte-for-byte intact. The fixture prevents GTK from completing the
+directory name into the only filename before the selection is submitted.
+The catalogue tests cover replaced directories and stale choices. Run
 `./bibliotaph targets --boot` with the [OS prerequisites](../targets.md)
 to check the same SDK against the guest.

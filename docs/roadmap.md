@@ -17,8 +17,8 @@ on Linux and in an Anomalous console vessel.
 The [Dimension hosted editor API](https://github.com/exec-software/exec-anomalous-dimension/pull/41)
 provides document baselines and conditional saves. The
 [native folder picker](https://github.com/exec-software/exec-anomalous-dimension/pull/46)
-opens a notebook directly, including an empty directory. The build pins
-the two API revisions independently.
+opens a notebook directly, including an empty directory. Both APIs
+come from one [pinned Dimension revision](https://github.com/exec-software/exec-anomalous-dimension/tree/c71dfe2e0b695f1797ee22eb0d98ba2343f75130).
 
 ## Next on Linux
 

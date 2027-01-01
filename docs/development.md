@@ -41,11 +41,12 @@ sh setup.sh --name bibliotaph --without-forge
 ```
 
 The [dependency script](../scripts/dependencies.sh) checks out exact
-commits under `.execute/djinn-void/deps`. This includes the hosted document
-API from [Dimension PR 41](https://github.com/exec-software/exec-anomalous-dimension/pull/41)
-and the [native folder picker from PR 46](https://github.com/exec-software/exec-anomalous-dimension/pull/46).
-If you built the earlier preview, update the SDK and rerun
-`./bibliotaph deps` before rebuilding.
+commits under `.execute/djinn-void/deps`. One
+[Dimension checkout](https://github.com/exec-software/exec-anomalous-dimension/tree/c71dfe2e0b695f1797ee22eb0d98ba2343f75130)
+supplies the editor, native folder picker, hosted HTML, application
+manifest and wiring APIs. If you built the earlier preview, update
+the SDK and rerun `./bibliotaph deps` before rebuilding. The new
+revision gets its own directory. Older checkouts remain untouched.
 The first run needs GitHub access. Subsequent builds use those local
 sources. `./bibliotaph build` calls the same project build script directly.
 

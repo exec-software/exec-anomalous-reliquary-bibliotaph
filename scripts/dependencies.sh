@@ -2,8 +2,8 @@
 # Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
 # SPDX-License-Identifier: MIT
 set -euo pipefail
-cd "$(dirname "$0")/.."
-deps=$PWD/.execute/djinn-void/deps
+source "$(dirname "$0")/environment.sh"
+cd "$root"
 mkdir -p "$deps"
 fetch_source() (
   local repo=$1 commit=$2 dest=$deps/$3
@@ -21,8 +21,7 @@ fetch_source() (
     exit 1
   fi
 )
-fetch_source exec-anomalous-dimension 7fa0fddb3ae4b557bd29dc50e53d2347dbc0a54c dimension
-fetch_source exec-anomalous-dimension 7eca60422f9fd2aa9630603369ad855969153563 folder
+fetch_source exec-anomalous-dimension "$dimension_revision" "dimension-$dimension_revision"
 fetch_source exec-nilf-web ce0c89ba06169b061e9d910c97d866f34ee772fe web
 fetch_source exec-nilf-webview 5714bc0d82906885cd9350fce27ededbb4035dd1 webview
 cmake -S "$deps/webview" -B "$deps/provider" -DCMAKE_SKIP_RPATH=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
