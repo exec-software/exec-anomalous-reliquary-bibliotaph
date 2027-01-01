@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+source "$(dirname "$(readlink -f "$0")")/scripts/environment.sh"
+view=edit
+case ${1:-} in
+  register|unregister) exec python3 -B "$root/scripts/desktop.py" "$1" ;;
+  deps) exec "$root/scripts/dependencies.sh" ;;
+  build|test) exec "$root/scripts/build.sh" "$1" ;;
+  --help|-h) echo 'Usage: bibliotaph [--read] [--] [FOLDER] [FILE ...] | demo | check FILE | deps | build | test | register | unregister'; exit ;;
+  --read) view=read; shift; if [[ ${1:-} == -- ]]; then shift; fi ;;
+  demo) view=read; set -- "$root/examples" "$root/examples/Field notes.md" "$root/examples/Signal.md" "$root/examples/interval.ny" ;;
+  check) [[ $# == 2 ]] || { echo 'Usage: bibliotaph check FILE' >&2; exit 2; }
+    exec "$NIL_SDK/nilinterpreter" --no-ai --strict-bounds "$out/bibliotaph.nil" -- --check "$2" ;;
+  --) shift ;;
+esac
+[[ -s $out/bibliotaph.nil && -s $NILWEBVIEW_PROVIDER ]] || { echo 'Run ./bibliotaph deps and ./bibliotaph build first.' >&2; exit 1; }
+exec "$NIL_SDK/nilinterpreter" --no-ai --strict-bounds "$out/bibliotaph.nil" -- \
+  "$NILWEBVIEW_PROVIDER" "$root/code/bibliotaph.nildata" "$out/editor.html" "$view" "$@"

@@ -1,0 +1,151 @@
+# Building and using Bibliotaph
+
+## Linux requirements
+
+The tested host is x86-64 Linux. Install Bash, Git, CMake, a C++17
+compiler, pkg-config, jq, Python 3.12 and development headers for GTK4
+and WebKitGTK 6.0 (2.44 or later). For example, the GTK packages on
+Ubuntu 24.04 are `libgtk-4-dev` and `libwebkitgtk-6.0-dev`.
+
+Point `NIL_SDK` at an absolute directory containing the NIL executables,
+`nilstd/` and `hive.zip`. Keep the variable set for both builds and
+launches. The default is `.execute/djinn-runtime/nil-sdk` in this checkout.
+
+### Building the SDK
+
+Install the [NIL build prerequisites](https://github.com/exec-software/exec-nilf/blob/49977115be31cf199424baa857b7e8edd514fa1a/docs/getting-started/index.md).
+From a separate directory, build a pinned development SDK.
+
+```sh
+git clone https://github.com/exec-software/exec-nilf.git
+cd exec-nilf
+git checkout --detach 49977115be31cf199424baa857b7e8edd514fa1a
+git submodule update --init --recursive
+NIL_ENABLE_LLVM=ON NIL_RUN_TESTS=OFF ./scripts/build-sdk.sh
+export NIL_SDK="$PWD/sdk"
+```
+
+## Build the editor
+
+From the Bibliotaph checkout, prepare the included Execute Starter Kit
+and build the WebView provider. The optional Git hook can be installed
+by adding `--install-hook` to the setup command.
+
+```sh
+sh setup.sh --name bibliotaph --without-forge
+./bibliotaph deps
+./djinn check --project "$PWD"
+./djinn build --project "$PWD"
+./bibliotaph demo
+```
+
+The [dependency script](../scripts/dependencies.sh) checks out exact
+commits under `.execute/djinn-void/deps`. This includes the hosted document
+API from [Dimension PR 41](https://github.com/exec-software/exec-anomalous-dimension/pull/41).
+The first run needs GitHub access. Subsequent builds use those local
+sources. `./bibliotaph build` calls the same project build script directly.
+
+The Linux window uses GTK4 and one local WebKitGTK document mounted
+through Dimension. It requires no application server. No notes or models
+are bundled into the editor.
+
+## Open files and notebooks
+
+```sh
+./bibliotaph
+./bibliotaph -- examples/interval.ny
+./bibliotaph --read examples "examples/Field notes.md" examples/Signal.md
+./bibliotaph check code/outline.matrix
+```
+
+A directory in the first position supplies the notebook. Remaining paths
+open as pages. A missing text file starts as a draft and is created on
+its first save. Use `--` before filenames that match launcher commands.
+With `--read`, Markdown opens in reading view. Without it, you start in
+the editor.
+
+To open a notebook from the toolbar, choose the book icon and select a
+file inside the folder. The hosted picker uses that file's parent. To
+browse the current file's folder, press Refresh before opening a notebook.
+Afterwards, Refresh scans the chosen notebook again. Selecting a section
+filters the page list without closing anything. **On desk** always lists
+the open pages. The dots in **All pages** mark the ones already open.
+
+Write `[[Signal#Timing|the timing notes]]` to link to a heading in a
+sibling Markdown file. Follow the link in reading view or use the Links
+list. Backlinks come from other open notes in that folder. Double-click
+a paragraph to edit its source.
+
+Run `./bibliotaph register` to add the built checkout to the current
+user's application menu and **Open With** for text and Markdown. Existing
+defaults stay in place. Run `./bibliotaph unregister` before moving the
+checkout.
+
+## Keyboard shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| New page, open file, open notebook | Ctrl+N, Ctrl+O, Ctrl+Shift+O |
+| Save, save under a new name | Ctrl+S, Ctrl+Shift+S |
+| Read or edit Markdown | Ctrl+E |
+| Back, forward | Alt+Left, Alt+Right |
+| Show or hide the sidebar | Ctrl+B |
+| Stage the active page, return to the desk | Ctrl+Shift+F, Esc |
+| Move or resize a focused title bar | Arrow keys, Shift+Arrow keys |
+| Find literal text | Ctrl+F, then Enter or Shift+Enter |
+| Next or previous match | F3 or Shift+F3 |
+| Check saved NIL source | Ctrl+Shift+B |
+| Explain selected text | Ctrl+Shift+E |
+| Close page, quit | Ctrl+W, Ctrl+Q |
+
+Escape dismisses a search or result pane before leaving Stage. Click
+**Arrange** to tile the open pages again. Page positions last for the
+current session.
+
+## File safety and current limits
+
+- Open up to 32 files. Use NUL-free UTF-8 up to 128 KiB. The Hivemind
+  inspector accepts up to 1 MiB. Outline and link indexing cover files
+  up to 16 KiB and show at most 128 entries.
+- The notebook lists metadata for up to 256 pages in the root and 16
+  direct subfolders. Allow at most 512 entries in the root and
+  256 per section. Hidden items, symbolic links and deeper folders are skipped.
+- Save compares the on-disk version with the last confirmed baseline.
+  If a file changed, use Save As with a fresh name. Keep parent folders
+  stable during creation. A writer that ignores the cooperative lock can
+  still race a save. Hard-linked text files are unsupported.
+- LF and CRLF are preserved. Use Save As to convert mixed or bare CR
+  endings to a separate LF copy. Unsaved text has no crash recovery.
+
+## Local explanations
+
+Start a trusted local Beholdd server. Set `BIBLIOTAPH_MODEL` to an installed
+model ID and optionally change the loopback port with `BIBLIOTAPH_PORT`
+(default `6768`). The Atoma action sends up to 8 KiB of explicitly selected
+text, the model ID and a fixed instruction. Dismiss the pane to cancel a
+pending request. [Request format and privacy](adr/0023-selection-assistant.md).
+
+## Verification
+
+```sh
+./bibliotaph test
+BIBLIOTAPH_GUI_TEST=1 ./bibliotaph test
+./djinn package --project "$PWD"
+```
+
+The first command builds and runs the manifest, notebook, document,
+language, binary inspector and synthetic Beholdd checks. It needs no
+model weights. The second adds a disposable Xvfb desktop and requires
+`xvfb-run`, `xauth` and `xdotool`. It exercises save conflicts, dirty
+quit, reading view, Stage and independent saves. The Djinn package is a
+source archive. The Git checkout includes the starter tools. In an
+unpacked source archive, use the `./bibliotaph deps`, `./bibliotaph build`
+and `./bibliotaph test` commands directly.
+
+## Architecture
+
+- [Linux host and Dimension documents](adr/0021-linux-editor.md)
+- [Matrix outline and links](adr/0022-outline-and-links.md)
+- [Ny and Hivemind selection requests](adr/0023-selection-assistant.md)
+- [Compiler checks and Hivemind inspection](adr/0024-compiler-diagnostics.md)
+- [Free desktop and notebook sections](adr/0025-notebook-desktop.md)

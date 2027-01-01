@@ -1,0 +1,77 @@
+nildata 1
+# Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+# SPDX-License-Identifier: MIT
+object
+  schema is "anomalous.application.preview1"
+  id is "org.anomalous.bibliotaph"
+  title is "Bibliotaph"
+  by is "Execute Software"
+  version is "v1-rc.1"
+  description is "Edit text, follow linked notes and check NIL Framework source."
+  modules is an array
+    item is an object
+      id is "org.anomalous.bibliotaph.editor"
+      kind is "card"
+      repeatable is true
+      discovery is an object
+        title is "Text editor"
+        description is "Edit text and Markdown or inspect Ny, Matrix and Hivemind source."
+        keywords is an array
+          item is "notes"
+          item is "NIL"
+          item is "IDE"
+        end array
+      end object
+      verbs is an array
+        item is an object
+          id is "open"
+          description is "Open a file chosen by the user."
+          takes is an object
+            path is an object
+              type is "string"
+              description is "The user-selected path."
+            end object
+          end object
+          requires is an array
+            item is "document.read"
+          end array
+        end object
+        item is an object
+          id is "save"
+          description is "Save the selected document after comparing its baseline."
+          requires is an array
+            item is "document.write"
+          end array
+        end object
+        item is an object
+          id is "check"
+          description is "Ask the NIL compiler to check the saved source."
+          requires is an array
+            item is "source.analyze"
+          end array
+        end object
+        item is an object
+          id is "explain"
+          description is "Explain a selected passage using local Beholdd."
+          requires is an array
+            item is "assistant.inference"
+          end array
+        end object
+      end array
+    end object
+  end array
+  views is an array
+    item is an object
+      id is "write"
+      title is "Write"
+      description is "Start with one editor."
+      default is true
+      lattice is an object
+        arrangement is "stack"
+        modules is an array
+          item is "org.anomalous.bibliotaph.editor"
+        end array
+      end object
+    end object
+  end array
+end object

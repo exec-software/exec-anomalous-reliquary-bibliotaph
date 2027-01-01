@@ -8,29 +8,26 @@ notebook and its subfolders are sections.
 
 ![Bibliotaph on Linux with a field notebook, a linked timing note and a Ny program side by side](docs/notes.png)
 
-**Pre-alpha · v1-rc.1.** The [Linux preview](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/tree/codex/linux-editor)
-is available on the `codex/linux-editor` branch for review. It runs in the
+**Pre-alpha · v1-rc.1.** The Linux build runs in the
 [NIL Framework](https://github.com/exec-software/exec-nilf) VM. Bibliotaph
 is being built as the primary editor for Anomalous and an IDE for NIL
 languages. The Anomalous guest, Windows and macOS ports are planned.
 
 ## Try the notebook
 
-Use Linux with a [NIL SDK and the GTK4 and WebKitGTK build dependencies](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/blob/codex/linux-editor/docs/development.md#linux-requirements).
+Use Linux with a [NIL SDK and the GTK4 and WebKitGTK build dependencies](docs/development.md#linux-requirements).
 The first build fetches pinned sources for the
 [Dimension App Kit](https://github.com/exec-software/exec-anomalous-dimension),
-NIL Web and NIL WebView.
+NIL Web and NIL WebView. From the root of the editor checkout, run
 
 ```sh
-git clone --branch codex/linux-editor https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph.git
-cd exec-anomalous-reliquary-bibliotaph
 export NIL_SDK=/absolute/path/to/sdk
 ./bibliotaph deps
 ./bibliotaph build
 ./bibliotaph demo
 ```
 
-The demo opens [three real files](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/tree/codex/linux-editor/examples). Choose **the timing notes** in
+The demo opens [three real files](examples). Choose **the timing notes** in
 *Field notes* to follow the link to *Signal*. Click **Field notes.md** under
 **Backlinks** to return. Press **Ctrl+E** to switch between the formatted
 note and its Markdown. Use **Save As** to keep your own copy.
@@ -69,10 +66,10 @@ on disk. This first integration has no paired Atoma Host history or tools.
 ## Development
 
 The [Execute Starter Kit](https://github.com/exec-software/exec) is included.
-See the [build and test guide](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/blob/codex/linux-editor/docs/development.md) for Djinn, keyboard
+See the [build and test guide](docs/development.md) for Djinn, keyboard
 shortcuts, desktop registration and file limits. Back up important work
 while testing. There is no crash recovery yet.
 
-[Roadmap](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/blob/codex/linux-editor/docs/roadmap.md) · [Architecture decisions](https://github.com/exec-software/exec-anomalous-reliquary-bibliotaph/tree/codex/linux-editor/docs/adr) ·
+[Roadmap](docs/roadmap.md) · [Architecture decisions](docs/adr) ·
 [Contributing](docs/agents.md) · [MIT](license) · [Notices](notice.md) ·
 [Contributors](contributors.md) · [Support Execute Software on Ko-fi](https://ko-fi.com/execsoftware)

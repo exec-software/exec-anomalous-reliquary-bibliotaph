@@ -1,0 +1,82 @@
+/* Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+   SPDX-License-Identifier: MIT */
+.note-reader {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 21px clamp(16px, 5%, 32px) 36px;
+  scroll-padding-top: 17px;
+  color: var(--ink);
+  font: 15px/1.63 system-ui, sans-serif;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.note-reader:focus { outline: none }
+.note-reader:focus-visible { box-shadow: inset 2px 0 var(--hair) }
+.note-reader ::selection, .note-reader::selection { background: var(--select) }
+.note-reader > * { max-width: 670px; margin: 0 auto .85em }
+.note-reader :is(h1,h2,h3,h4,h5,h6) {
+  font: 650 16px/1.3 system-ui, sans-serif;
+  color: var(--ink);
+  letter-spacing: -.02em;
+  text-transform: none;
+  margin: 1.15em auto .44em;
+  text-wrap: balance;
+}
+.note-reader h1 { font-size: 25px; letter-spacing: -.035em }
+.note-reader h2 { font-size: 20px }
+.note-reader h3 { font-size: 17px }
+.note-reader :is(h5,h6) { font-size: 15px; color: var(--dim) }
+.note-reader > :first-child { margin-top: 0 }
+.note-reader strong { font-weight: 675 }
+.note-reader a {
+  color: var(--mark);
+  text-decoration: underline;
+  text-decoration-color: var(--select);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.note-reader a:hover { text-decoration-color: currentColor }
+.note-reader a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px }
+.note-reader :is(ol,ul) { padding-inline-start: 1.5em }
+.note-reader li { padding-inline-start: .13em; margin-block: .25em }
+.note-reader li::marker { color: var(--dim); font-variant-numeric: tabular-nums }
+.note-reader .note-task { list-style: none; position: relative }
+.note-reader .note-task input {
+  position: absolute;
+  inset-inline-start: -1.35em;
+  top: .38em;
+  margin: 0;
+  width: .92em;
+  height: .92em;
+  padding: 0;
+  accent-color: var(--mark);
+}
+.note-reader blockquote {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: .85em;
+  color: var(--dim);
+}
+.note-reader hr { border: 0; border-top: 1px solid var(--hair); margin-block: 1.45em }
+.note-reader code {
+  color: var(--ink);
+  background: var(--tint);
+  font: .88em/1.5 var(--mono);
+  padding: .1em .28em;
+  border-radius: 3px;
+}
+.note-reader pre {
+  background: var(--tint);
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+  font: 13px/1.58 var(--mono);
+}
+.note-reader pre code { background: transparent; font: inherit; padding: 0 }
