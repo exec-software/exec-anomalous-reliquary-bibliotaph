@@ -16,6 +16,7 @@ import plugin_registry
 import nil.std.datetime.std_time
 import guest.routes
 import anomalous.html
+import anomalous.folder
 import anomalous.application
 import documents
 import compiler_checks
@@ -26,7 +27,7 @@ struct desktop
   view: html_control
   book: notebook
   shelf: catalogue
-  choosing_folder: bool
+  folder: Option<folder_request>
   visible: bool
   quit: bool
   updates: array<text>
@@ -80,27 +81,45 @@ fn field_text(value: Value, key: text) -> Option<text>
 end fn
 
 fn choose(ui: desktop, id: text, name: text, body: text)
-  if ui.dialog.is_some() then
+  if ui.dialog.is_some() or ui.folder.is_some() then
     ui.updates.push(problem(id, "Finish the open dialog first.", id != ""))
     return
   end if
-  let title = if name == "notebook" then "Choose a file in the notebook folder" else "Open a file" end if
-  let picked = if id == "" then choose_file(ui.window, title, "")
+  if id == "" and name == "notebook" then
+    let request = request_folder(ui.window, "Open notebook folder")
+    if request.is_error() then
+      ui.updates.push(problem("", request.unwrap_error(), false))
+    else
+      ui.folder = Option.Some(request.unwrap())
+    end if
+    return
+  end if
+  let picked = if id == "" then choose_file(ui.window, "Open a file", "")
     else choose_save_file(ui.window, "Save as a new file", name) end if
   if picked.is_error() then
     ui.updates.push(problem(id, picked.unwrap_error(), id != ""))
     return
   end if
   ui.dialog = Option.Some(picked.unwrap())
-  ui.choosing_folder = id == "" and name == "notebook"
   ui.saving = id
   ui.snapshot = body
 end fn
 
 fn handle_dialog(ui: desktop, event: nil.std.ui::Event)
+  if event.window.handle != ui.window.handle then return end if
+  if ui.folder.is_some() then
+    let request = ui.folder.unwrap()
+    if not event_for(event, request.dialog) then return end if
+    let choice = finish_folder(request, event)
+    ui.folder = Option.None
+    if choice.is_error() then
+      ui.updates.push(problem("", choice.unwrap_error(), false))
+    else if choice.unwrap().status == "selected" then
+      show_library(ui, choice.unwrap().path)
+    end if
+    return
+  end if
   if ui.dialog.is_none() or not event_for(event, ui.dialog.unwrap()) then return end if
-  let folder = ui.choosing_folder
-  ui.choosing_folder = false
   let id = ui.saving
   let body = ui.snapshot
   ui.dialog = Option.None
@@ -110,8 +129,6 @@ fn handle_dialog(ui: desktop, event: nil.std.ui::Event)
   # bit belongs to yes/no questions and stays false on GTK file picks.
   if event.content == "" then
     ui.updates.push("{\"type\":\"cancelled\",\"id\":" + quote(id) + "}")
-  else if folder then
-    show_library(ui, dirname(event.content))
   else if id == "" then
     ui.updates.push(open_tab(ui.book, event.content, "", false))
   else
@@ -186,7 +203,15 @@ fn command(ui: desktop, payload: text)
     end if
     return
   end if
-  if action == "quit" then ui.quit = true return end if
+  if action == "quit" then
+    ui.quit = true
+    if ui.folder.is_some() then
+      # A response may already be queued. Drain its terminal event even
+      # when dismissal reports an error. The DAK withholds its path.
+      let dismissed = cancel_folder(ui.folder.unwrap())
+    end if
+    return
+  end if
   if action == "open" then choose(ui, "", "", "") return end if
   if action == "new" then ui.updates.push(open_tab(ui.book, "", "", false)) return end if
   if action == "cancel" then ui.request = assistant::cancel(ui.request) return end if
@@ -270,6 +295,7 @@ fn pump(ui: desktop, page: text) -> text
     if is_close_request(event) then ui.updates.push("{\"type\":\"quit\"}") end if
     if is_dialog_result(event) then handle_dialog(ui, event) end if
   end if
+  if ui.quit then return "" end if
   let next = poll_html(ui.view)
   if next.is_error() then return next.unwrap_error() end if
   if next.unwrap().is_some() then
@@ -324,13 +350,13 @@ fn run(window: nil.std.ui::Window, page: text) -> text
   if fill.is_error() then return fill.unwrap_error() end if
   let view = mount_html(arg(0), slot.unwrap())
   if view.is_error() then return view.unwrap_error() end if
-  let ui = desktop { window: window, view: view.unwrap(), book: empty_notebook(), shelf: empty_library(), choosing_folder: false,
+  let ui = desktop { window: window, view: view.unwrap(), book: empty_notebook(), shelf: empty_library(), folder: Option.None,
     visible: false, quit: false, updates: [], cursor: 0, operation: 0,
     scan: Option.None, graph: Option.None, plugins: "", refresh_at: 0,
     plugin_root: nil.std.system::get_environment_variable("BIBLIOTAPH_PLUGIN_DIR").unwrap_or(""),
     dialog: Option.None, saving: "", snapshot: "", request_id: "", request: assistant::idle() }
   let mut issue = ""
-  while not ui.quit and issue == ""
+  while (not ui.quit or ui.folder.is_some()) and issue == ""
     issue = pump(ui, page)
     sleep_ms(10)
   end while

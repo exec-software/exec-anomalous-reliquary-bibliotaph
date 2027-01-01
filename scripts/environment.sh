@@ -7,6 +7,7 @@ out=$void/build
 export NIL_SDK=${NIL_SDK:-"$root/.execute/djinn-runtime/nil-sdk"}
 export NILCOMPILER="$NIL_SDK/nilcompiler"
 export DIMENSION_DIR=${DIMENSION_DIR:-"$deps/dimension"}
+export DIMENSION_FOLDER_DIR=${DIMENSION_FOLDER_DIR:-"$deps/folder"}
 export NILWEB_SRC=${NILWEB_SRC:-"$deps/web/src"}
 export NILWEBVIEW_SRC=${NILWEBVIEW_SRC:-"$deps/webview/src"}
 export NILWEBVIEW_PROVIDER=${NILWEBVIEW_PROVIDER:-"$deps/provider/native/libnilwebview.so"}

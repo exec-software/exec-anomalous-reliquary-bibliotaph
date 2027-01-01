@@ -22,6 +22,7 @@ fetch_source() (
   fi
 )
 fetch_source exec-anomalous-dimension 7fa0fddb3ae4b557bd29dc50e53d2347dbc0a54c dimension
+fetch_source exec-anomalous-dimension 7eca60422f9fd2aa9630603369ad855969153563 folder
 fetch_source exec-nilf-web ce0c89ba06169b061e9d910c97d866f34ee772fe web
 fetch_source exec-nilf-webview 5714bc0d82906885cd9350fce27ededbb4035dd1 webview
 cmake -S "$deps/webview" -B "$deps/provider" -DCMAKE_SKIP_RPATH=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release

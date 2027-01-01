@@ -5,11 +5,22 @@ set -euo pipefail
 source "$(dirname "$0")/environment.sh"
 cd "$root"
 [[ -x $NILCOMPILER && -d $NIL_SDK/nilstd ]] || { echo 'Set NIL_SDK to the absolute path of a flat NIL SDK.' >&2; exit 1; }
-[[ -x $DIMENSION_DIR/dimension ]] || { echo 'Run ./bibliotaph deps first.' >&2; exit 1; }
+grep -q '^public choose-folder ' "$NIL_SDK/nilstd/ui/package.matrix" || {
+  echo 'Use the folder-capable NIL SDK pinned in docs/development.md.' >&2
+  exit 1
+}
+[[ -x $DIMENSION_DIR/dimension && -x $DIMENSION_FOLDER_DIR/dimension ]] || { echo 'Run ./bibliotaph deps first.' >&2; exit 1; }
 mkdir -p "$out"
 stage=$(mktemp -d "$void/.stage.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-"$DIMENSION_DIR/dimension" stage "$stage/imports" anomalous.application anomalous.html anomalous.editor anomalous.wiring
+"$DIMENSION_DIR/dimension" stage "$stage/imports" anomalous.application anomalous.editor anomalous.wiring
+# The editor and folder API are published from separate Dimension revisions.
+# Stage each independently. Publish one root for both nilbuild and Check.
+"$DIMENSION_FOLDER_DIR/dimension" stage "$stage/pickers" anomalous.folder anomalous.html
+for name in folder html; do
+  cp "$stage/pickers/anomalous/$name.ny" "$stage/imports/anomalous/"
+  cp "$stage/pickers/manifests/anomalous.$name.nildata" "$stage/imports/manifests/"
+done
 cp -R "$NILWEB_SRC/nilweb" "$NILWEBVIEW_SRC/nilwebview" "$stage/imports/"
 if [[ -d $void/imports ]]; then mv -T "$void/imports" "$stage/previous"; fi
 mv -T "$stage/imports" "$void/imports"

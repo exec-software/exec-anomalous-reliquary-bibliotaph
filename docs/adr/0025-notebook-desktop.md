@@ -1,6 +1,7 @@
 # ADR 0025 — Put notebook pages on the Lambda free desktop
 
-Accepted on 2027-01-01.
+Accepted on 2027-01-01. [ADR 0029](0029-notebook-picker.md) replaces the
+original notebook selection method.
 
 ## Problem
 

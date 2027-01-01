@@ -14,13 +14,13 @@ launches. The default is `.execute/djinn-runtime/nil-sdk` in this checkout.
 
 ### Building the SDK
 
-Install the [NIL build prerequisites](https://github.com/exec-software/exec-nilf/blob/49977115be31cf199424baa857b7e8edd514fa1a/docs/getting-started/index.md).
+Install the [NIL build prerequisites](https://github.com/exec-software/exec-nilf/blob/3fed55949064c092379cf12772c86057e7795b4c/docs/getting-started/index.md).
 From a separate directory, build a pinned development SDK.
 
 ```sh
 git clone https://github.com/exec-software/exec-nilf.git
 cd exec-nilf
-git checkout --detach 49977115be31cf199424baa857b7e8edd514fa1a
+git checkout --detach 3fed55949064c092379cf12772c86057e7795b4c
 git submodule update --init --recursive
 NIL_ENABLE_LLVM=ON NIL_RUN_TESTS=OFF ./scripts/build-sdk.sh
 export NIL_SDK="$PWD/sdk"
@@ -42,7 +42,10 @@ sh setup.sh --name bibliotaph --without-forge
 
 The [dependency script](../scripts/dependencies.sh) checks out exact
 commits under `.execute/djinn-void/deps`. This includes the hosted document
-API from [Dimension PR 41](https://github.com/exec-software/exec-anomalous-dimension/pull/41).
+API from [Dimension PR 41](https://github.com/exec-software/exec-anomalous-dimension/pull/41)
+and the [native folder picker from PR 46](https://github.com/exec-software/exec-anomalous-dimension/pull/46).
+If you built the earlier preview, update the SDK and rerun
+`./bibliotaph deps` before rebuilding.
 The first run needs GitHub access. Subsequent builds use those local
 sources. `./bibliotaph build` calls the same project build script directly.
 
@@ -65,9 +68,10 @@ its first save. Use `--` before filenames that match launcher commands.
 With `--read`, Markdown opens in reading view. Without it, you start in
 the editor.
 
-To open a notebook from the toolbar, choose the book icon and select a
-file inside the folder. The hosted picker uses that file's parent. To
-browse the current file's folder, press Refresh before opening a notebook.
+Click the notebook name or press **Ctrl+Shift+O** and select a folder
+in the native dialog. Empty notebooks are welcome. Press **Esc** to
+keep the previous notebook. To browse the current file’s folder, press
+Refresh before opening a notebook.
 Afterwards, Refresh scans the chosen notebook again. Selecting a section
 filters the page list without closing anything. **On desk** always lists
 the open pages. The dots in **All pages** mark the ones already open.
@@ -170,10 +174,11 @@ BIBLIOTAPH_GUI_TEST=1 ./bibliotaph test
 The first command builds and runs the manifest, notebook, document,
 language, plugin, wiring, binary inspector and synthetic Beholdd checks.
 It compares routing and save decisions on the VM and native Linux, then
-builds the freestanding guest object. It needs no model weights. The second adds a disposable Xvfb desktop and requires
-`xvfb-run`, `xauth` and `xdotool`. It exercises save conflicts, dirty
-quit, reading view, Stage, independent saves, plugin hot replacement
-and navigation through Neuron, search and Proof. With a prepared OS tree
+builds the freestanding guest object. It needs no model weights.
+The second adds a disposable Xvfb desktop and requires `xvfb-run`,
+`xauth`, `xdotool` and `xsel`. It exercises folder selection, save
+conflicts, dirty quit, reading view, Stage, independent saves, plugin
+hot replacement and navigation through Neuron, search and Proof. With a prepared OS tree
 and `ANOMALOUS_ROOT`, add `BIBLIOTAPH_GUEST_TEST=1` to boot the console
 task under QEMU and compare its output. See [both targets](targets.md).
 
@@ -192,3 +197,4 @@ and `./bibliotaph test` commands directly.
 - [Views, link graph and notebook search](adr/0026-linked-views.md)
 - [Hot replacement of command plugins](adr/0027-plugin-reload.md)
 - [Paired Linux and Anomalous targets](adr/0028-paired-targets.md)
+- [Native notebook selection](adr/0029-notebook-picker.md)

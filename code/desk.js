@@ -201,7 +201,7 @@ function sections() {
     strip.append(button);
   }
   $('bookname').textContent=shelf.name||'Notebook';
-  $('bookname').title=shelf.dir||'Open a folder from the command line or use the current file’s folder';
+  $('bookname').title=shelf.dir||'Open a notebook folder (Ctrl+Shift+O)';
 }
 function pageList() {
   const files=$('files');files.replaceChildren();

@@ -42,6 +42,7 @@ button switches to the light theme.
 
 Run `./bibliotaph` for a blank page, `./bibliotaph -- notes.md` to edit a
 file or `./bibliotaph --read examples` to browse the sample notebook.
+Press **Ctrl+Shift+O** to choose your own notebook folder.
 
 ## Follow a thought
 

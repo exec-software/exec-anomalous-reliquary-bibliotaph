@@ -283,6 +283,67 @@ def connected_views(folder):
         require_closed(app)
 
 
+def folder_picker(folder):
+    original = folder / "Elsewhere" / "Start.md"
+    original.parent.mkdir()
+    untouched = b"# Starting page\n"
+    original.write_bytes(untouched)
+    notebook = folder / "Notebook with spaces"
+    notebook.mkdir()
+    selected = notebook / "Almanac.md"
+    before = b"# Almanac\n"
+    selected.write_bytes(before)
+    # GTK completes an unambiguous path all the way to its only file.
+    sibling = notebook / "Weather.md"
+    sibling.write_bytes(untouched)
+
+    with editor(original) as (app, window):
+        def wait_for_picker(visible):
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline:
+                try:
+                    found = xdo("search", "--onlyvisible", "--all", "--pid", str(app.pid),
+                                "--name", "^Open notebook folder$")
+                except subprocess.CalledProcessError as error:
+                    if error.returncode != 1:
+                        raise
+                    found = ""
+                if bool(found) == visible:
+                    if visible and not found.isdecimal():
+                        raise AssertionError("Expected exactly one notebook picker")
+                    xdo("windowfocus", "--sync", found if visible else window)
+                    require_open(app, 0.3)
+                    return
+                require_open(app, 0.1)
+            raise AssertionError(f"Notebook folder picker did not {'appear' if visible else 'close'}")
+
+        key("ctrl+shift+o")
+        wait_for_picker(True)
+        key("Escape")
+        wait_for_picker(False)
+        key("ctrl+shift+o")
+        wait_for_picker(True)
+        # A single paste avoids racing GTK's filename completion on spaces.
+        subprocess.run(["xsel", "--clipboard", "--input"], input=str(notebook), text=True,
+                       check=True, timeout=5)
+        xdo("key", "--clearmodifiers", "--delay", "100", "ctrl+l", "ctrl+a", "ctrl+v")
+        require_open(app, 0.5)
+        key("Return")
+        wait_for_picker(False)
+        key("ctrl+p")
+        require_open(app, 0.25)
+        type_text("almanac")
+        key("Return")
+        require_open(app, 0.6)
+        key("ctrl+End")
+        type_text("from chosen folder")
+        save_and_check(app, selected, before + b"from chosen folder")
+        key("ctrl+q")
+        require_closed(app)
+        if original.read_bytes() != untouched or sibling.read_bytes() != untouched:
+            raise AssertionError("Notebook selection or save changed an unrelated page")
+
+
 if __name__ == "__main__":
     check_display()
     with tempfile.TemporaryDirectory(prefix="bibliotaph-") as temporary:
@@ -290,4 +351,5 @@ if __name__ == "__main__":
         notebook(Path(temporary))
         plugin_reload(Path(temporary))
         connected_views(Path(temporary))
-    print("Desktop save, quit, conflict, Stage, plugins, tasks, Neuron, search, backlinks and Proof checks passed")
+        folder_picker(Path(temporary))
+    print("Desktop save, quit, conflict, Stage, plugins, tasks, Neuron, search, backlinks, Proof and folder checks passed")

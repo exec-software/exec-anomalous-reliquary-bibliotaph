@@ -15,8 +15,10 @@ The [paired build](targets.md) checks card routing and text save policy
 on Linux and in an Anomalous console vessel.
 
 The [Dimension hosted editor API](https://github.com/exec-software/exec-anomalous-dimension/pull/41)
-provides document baselines and conditional saves. The build pins the
-reviewed API revision while it is under development.
+provides document baselines and conditional saves. The
+[native folder picker](https://github.com/exec-software/exec-anomalous-dimension/pull/46)
+opens a notebook directly, including an empty directory. The build pins
+the two API revisions independently.
 
 ## Next on Linux
 
@@ -27,7 +29,7 @@ reviewed API revision while it is under development.
   capabilities, isolated execution and recovery from failed updates.
 - Explore user themes and live shading through Lambda roles. Preserve
   contrast, readability and an option to disable motion.
-- Add a native directory picker and a tested installation package.
+- Build and test a Linux installation package.
 - Connect paired Atoma Host conversations and permissions. Keep file
   sharing explicit and show proposed edits before applying them.
 
