@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+     SPDX-License-Identifier: MIT -->
+<html lang="en" class="dark"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibliotaph</title>
+<style>
+/* STYLE */
+</style></head>
+<body>
+<header>
+  <button id="sidebar" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar"></button>
+  <strong class="brand">Bibliotaph</strong>
+  <button id="prevpage" title="Go back (Alt+Left)" aria-label="Go back"></button>
+  <button id="nextpage" title="Go forward (Alt+Right)" aria-label="Go forward"></button>
+  <span class="rule"></span>
+  <button id="add" title="New file (Ctrl+N)" aria-label="New file"></button>
+  <button id="open" title="Open file (Ctrl+O)" aria-label="Open file"></button>
+  <button id="save" title="Save (Ctrl+S)" aria-label="Save"></button>
+  <button id="saveas" title="Save as a new file (Ctrl+Shift+S)" aria-label="Save as"></button>
+  <span class="rule"></span>
+  <button id="find" title="Find (Ctrl+F)" aria-label="Find"></button>
+  <button id="browse" title="Search notebook (Ctrl+K)" aria-label="Search notebook">Search</button>
+  <span class="stretch"></span>
+  <button id="arrange" title="Arrange open pages on the desk">Arrange</button>
+  <span class="rule"></span>
+  <button id="check" title="Check saved source with NIL (Ctrl+Shift+B)">Check</button>
+  <button id="atoma" title="Explain a selection with local Beholdd (Ctrl+Shift+E)">Atoma</button>
+  <span class="rule"></span>
+  <button id="plugins" title="Plugins (Ctrl+Shift+P)">Plugins</button>
+  <button id="theme" title="Switch light and dark" aria-label="Switch theme"></button>
+</header>
+<div id="layout">
+  <aside id="nav">
+    <div class="notebook">
+      <button id="book" title="Open a notebook folder (Ctrl+Shift+O)"><span id="bookname">Notebook</span></button>
+      <button id="rescan" title="Refresh notebook" aria-label="Refresh notebook"></button>
+    </div>
+    <label class="filter"><input id="filter" placeholder="Filter pages" aria-label="Filter pages" spellcheck="false"></label>
+    <section><h2>Pages<span id="filecount"></span></h2><div id="files"></div></section>
+    <section><h2 id="symbols">Outline</h2><div id="outline"></div></section>
+    <section><h2>Links</h2><div id="links"></div></section>
+    <section><div class="row backlink-title"><h2>Backlinks</h2><span class="stretch"></span>
+      <button id="allBacks" title="Find backlinks in the notebook (Ctrl+Shift+K)" aria-label="Find all backlinks"></button></div><div id="backs"></div></section>
+  </aside>
+  <main>
+    <div id="bar"><div id="tabs" role="tablist" aria-label="Sections"></div><span class="stretch"></span><span id="deskname">Free desktop</span>
+      <div id="views" role="group" aria-label="Views">
+        <button id="write" aria-pressed="true" title="Write on the free desktop">Write</button>
+        <button id="proof" aria-pressed="false" title="Edit beside a live preview (Ctrl+Alt+P)">Proof</button>
+        <button id="connect" aria-pressed="false" title="Map notebook links (Ctrl+G)">Neuron</button>
+      </div></div>
+    <div id="search" hidden>
+      <input id="query" placeholder="Find in file" aria-label="Find in file" autocomplete="off" spellcheck="false">
+      <span id="matches"></span>
+      <button id="previous" title="Previous (Shift+Enter)" aria-label="Previous"></button>
+      <button id="next" title="Next (Enter)" aria-label="Next"></button>
+      <button id="dismiss" title="Close find (Esc)" aria-label="Close find"></button>
+    </div>
+    <div id="workspace">
+      <div id="pages"></div>
+      <div id="divider" role="separator" aria-label="Resize connected cards" aria-orientation="vertical"
+        aria-valuemin="24" aria-valuemax="75" tabindex="0" hidden></div>
+      <section id="companion" hidden>
+        <div class="framebar">
+          <span id="auxTitle" class="caption"></span><span id="wire"></span>
+          <button id="toggleWire" title="Disconnect this input" aria-label="Disconnect this input"></button>
+          <button id="enlarge" title="Expand card" aria-label="Expand card"></button>
+          <button id="unmount" title="Return to Write" aria-label="Return to Write"></button>
+        </div>
+        <article id="preview" class="note-reader" tabindex="0" hidden></article>
+        <div id="neuron" hidden>
+          <div id="graphTools">
+            <input id="nodeFilter" placeholder="Find a note" aria-label="Find a note on the graph" spellcheck="false" autocomplete="off">
+            <button id="nearby" aria-pressed="false" title="Show the active note and its neighbors">Nearby</button>
+            <span class="stretch"></span>
+            <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="fitGraph" title="Fit all notes">Fit</button>
+            <button id="reloadGraph" title="Refresh notebook and links" aria-label="Refresh notebook and links"></button>
+          </div>
+          <svg id="network" role="group" aria-label="Linked notes" tabindex="0" xmlns="http://www.w3.org/2000/svg"></svg>
+          <p id="noNodes" hidden></p>
+          <div id="graphStats"><span id="tally"></span><span class="stretch"></span><span id="nodeHint">Drag to move · Scroll to zoom</span></div>
+        </div>
+        <p id="offline" hidden></p>
+      </section>
+    </div>
+    <section id="output" hidden>
+      <div class="row"><h2 id="outtitle"></h2><span class="stretch"></span>
+        <button id="jump">Go to issue</button><button id="hide" title="Dismiss" aria-label="Dismiss"></button></div>
+      <pre id="details"></pre>
+    </section>
+  </main>
+</div>
+<footer><span id="notice" role="status"></span><span class="stretch"></span>
+  <span id="position"></span><span id="words"></span><span id="format"></span><span id="language"></span>
+</footer>
+<dialog id="pluginDialog" aria-label="Plugins"></dialog>
+<dialog id="finder" aria-label="Find pages"></dialog>
+<dialog id="confirm"><h3></h3><p></p>
+  <div class="row"><span class="stretch"></span><button id="cancel">Keep editing</button><button id="accept">Discard</button></div>
+</dialog>
+<script>
+// SCRIPT
+</script></body></html>

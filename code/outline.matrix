@@ -1,0 +1,151 @@
+!!! Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+!!! SPDX-License-Identifier: MIT
+
+book outline
+
+read everything from nil.std.core
+read everything from nil.std.text
+
+!!! Keep one row per occurrence. Native NIL supports arrays of scalar values.
+!!! Lines start at 1. A nonempty target distinguishes links from local jumps.
+public outline-index begin record
+    field labels as array of text
+    field lines as array of override integer
+    field targets as array of text
+    field complete as boolean
+end record
+
+public document-mode receives path as text returns text begin paragraph
+    !!! The longest supported extension is "markdown". Fold only the suffix.
+    value dot is last-index-of with path, "."
+    when dot is less than 0 or ((the length of path) minus dot) is greater than 9 then give "Plain text" end when
+    value suffix is to-lower with (substring with path, (dot plus 1), 8)
+    when suffix equals "ny" then give "Ny" end when
+    when suffix equals "matrix" or suffix equals "mat" then give "Matrix" end when
+    when suffix equals "hvb" then give "Hivemind" end when
+    when suffix equals "md" or suffix equals "markdown" then give "Markdown" end when
+    when suffix equals "nildata" then give "NILData" end when
+    give "Plain text"
+end paragraph
+
+add-row receives rows as outline-index, label as text, position as override integer,
+    target as text returns nothing begin paragraph
+    append label to rows.labels
+    append position to rows.lines
+    append target to rows.targets
+end paragraph
+
+!!! The first capture is the navigable name, in the spelling used on disk.
+symbol-pattern receives mode as text returns Pattern begin paragraph
+    when mode equals "Ny" then
+        give (compile-pattern with "^\s*(?:(?:pub|virtual|override|static|async)\s+)*(?:fn|struct|class|enum|trait)\s+([A-Za-z_]\w*)").unwrap with nothing
+    end when
+    when mode equals "Matrix" then
+        give (compile-pattern with "^\s*(?:(?:public|virtual|override)\s+)*([A-Za-z_][\w-]*)\s+(?:receives\s|returns\s|begin\s+(?:paragraph|record|class|choice|contract|test)\s*$)").unwrap with nothing
+    end when
+    give (compile-pattern with "^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$").unwrap with nothing
+end paragraph
+
+!!! Skip escaped punctuation and single-backtick code spans before looking
+!!! for a destination. The alias is only a label and never changes the target.
+scan-links receives rows as outline-index, line as text, position as override integer,
+    matcher as Pattern returns nothing begin paragraph
+    variable pending is first-match with matcher, line
+    repeat forever
+        when pending.is-error with nothing then
+            set rows.complete to false
+            give nothing
+        end when
+        value candidate is pending.unwrap with nothing
+        when candidate.is-none with nothing then give nothing end when
+        value hit is candidate.unwrap with nothing
+        value destination is capture-index with hit, 1
+        when destination.is-some with nothing then
+            value target is trim with (destination.unwrap with nothing)
+            value alias-part is capture-index with hit, 2
+            variable label is ""
+            when alias-part.is-some with nothing then
+                set label to trim with (alias-part.unwrap with nothing)
+            end when
+            when label equals "" then set label to target end when
+            when target does not equal "" then evaluate add-row with rows, label, position, target end when
+        end when
+        set pending to next-match with hit
+    end repeat
+end paragraph
+
+public document-outline receives path as text, content as text returns outline-index begin paragraph
+    value rows is build outline-index with labels being [], lines being [], targets being [], complete being true
+    value mode is document-mode with path
+    when mode equals "Hivemind" or mode equals "NILData" then give rows end when
+    value prose is mode equals "Markdown" or mode equals "Plain text"
+    value separator is (compile-pattern with "\r\n|[\r\n]").unwrap with nothing
+    value parts is split-matches with separator, content
+    when parts.is-error with nothing then
+        set rows.complete to false
+        give rows
+    end when
+    value symbol is symbol-pattern with mode
+    value links is (compile-pattern with "\\.|`[^`]*`|\[\[([^\[\]|]+)(?:\|([^\[\]]*))?\]\]").unwrap with nothing
+    value fences is (compile-pattern with "^ {0,3}(`{3,}|~{3,})(.*)$").unwrap with nothing
+    variable fence is ""
+    variable position as override integer is 0
+    repeat for each line in (parts.unwrap with nothing)
+        set position to position plus 1
+        when line equals "" then continue repeating end when
+        when prose then
+            value boundary is first-match with fences, line
+            when boundary.is-error with nothing then
+                set rows.complete to false
+                give rows
+            end when
+            value marker is boundary.unwrap with nothing
+            when marker.is-some with nothing then
+                value hit is marker.unwrap with nothing
+                value run is (capture-index with hit, 1).unwrap with nothing
+                when fence equals "" then
+                    set fence to run
+                otherwise when (starts-with with run, fence) and
+                    (trim with ((capture-index with hit, 2).unwrap with nothing)) equals "" then
+                    set fence to ""
+                end when
+                continue repeating
+            end when
+            when fence does not equal "" then continue repeating end when
+        end when
+        value found is first-match with symbol, line
+        when found.is-error with nothing then
+            set rows.complete to false
+        otherwise
+            value candidate is found.unwrap with nothing
+            when candidate.is-some with nothing then
+                value label is trim with ((capture-index with (candidate.unwrap with nothing), 1).unwrap with nothing)
+                when label does not equal "" then evaluate add-row with rows, label, position, "" end when
+            end when
+        end when
+        when prose then evaluate scan-links with rows, line, position, links end when
+    end repeat
+    give rows
+end paragraph
+
+!!! Callers supply a note name or workspace-relative key, never an alias.
+!!! Preserve case and directory components to keep distinct notes separate.
+note-key receives name as text returns text begin paragraph
+    value fragment is index-of with name, "#"
+    variable key is trim with name
+    when fragment is at least 0 then set key to trim with (substring with name, 0, fragment) end when
+    when (document-mode with key) equals "Markdown" then
+        give substring with key, 0, (last-index-of with key, ".")
+    end when
+    give key
+end paragraph
+
+public links-to receives content as text, note-name as text returns boolean begin paragraph
+    value expected is note-key with note-name
+    when expected equals "" then give false end when
+    value rows is document-outline with "note.md", content
+    repeat for each target in rows.targets
+        when (note-key with target) equals expected then give true end when
+    end repeat
+    give false
+end paragraph

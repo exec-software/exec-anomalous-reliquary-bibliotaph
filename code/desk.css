@@ -1,0 +1,64 @@
+/* Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+   SPDX-License-Identifier: MIT */
+#sidebar,#book svg,.page.active .framebar>svg {color:var(--accent)}
+#nav{padding:0 0 12px;width:232px;scrollbar-width:thin;background:transparent}
+#nav section{margin:21px 0 0}
+#nav section+section{padding-top:20px;border-top:1px solid var(--hair)}
+#nav button{min-height:30px}
+#nav button svg{color:var(--dim);width:15px;height:15px}
+#nav button:hover svg,#nav button.selected svg,#nav #book svg{color:var(--mark)}
+#nav #links button,#nav #backs button{color:var(--mark)}
+.notebook,#bar{display:flex;align-items:center;border-bottom:1px solid var(--hair);height:43px;flex:none}
+#nav #book{min-width:0;font-weight:600;flex:1;padding-right:5px;font-size:14px}
+#nav #book svg{width:18px;height:18px}
+#nav #rescan{width:34px;padding:0;justify-content:center;margin-right:10px}
+.filter{display:block;margin:10px 16px 0}
+.filter input{width:100%;background:var(--tint);border:1px solid var(--hair);height:30px;font-size:12px}
+input::placeholder{color:var(--dim)}
+.live{width:5px;height:5px;flex:none;border-radius:50%;background:var(--line);margin-left:auto}
+.selected .live{background:var(--accent)}
+#tabs{height:100%;min-width:0;overflow-x:auto;scrollbar-width:thin}
+#tabs button{flex:none;height:100%;padding:0 17px;border-right:1px solid var(--hair)}
+#tabs button[aria-selected=true]{box-shadow:inset 0 -2px var(--accent);background:var(--active);font-weight:600}
+#deskname{padding:0 19px;font-size:12px;white-space:nowrap;color:var(--dim)}
+#pages{position:relative;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at center,transparent 45%,var(--vignette)),
+    radial-gradient(circle,var(--hair) .7px,transparent .9px) 0 0/18px 18px,var(--field)}
+.page{position:absolute;flex-direction:column;box-shadow:0 4px 18px #0002;
+  background:var(--field);border:1px solid var(--hair);--sz:14px;--lh:23px}
+.page.active{border-color:var(--line);box-shadow:0 5px 22px #0003}
+.page.dragging{border-color:var(--accent);cursor:move}
+.framebar{display:flex;align-items:center;padding:0 5px 0 13px;min-height:35px;flex:none;cursor:grab;
+  background:var(--tint);border-bottom:1px solid var(--hair);touch-action:none}
+.framebar:active{cursor:grabbing}
+.framebar:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+.page.active .framebar{box-shadow:inset 2px 0 var(--accent);background:var(--active)}
+.caption{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 9px;font-weight:550}
+.framebar button{min-height:27px;width:28px;padding:0;color:var(--dim)}
+.framebar svg{width:15px;height:15px}
+.framebar button svg{width:14px;height:14px}
+.framebar .close:hover{color:var(--reverse);background:var(--accent)}
+.rolled{height:37px!important}
+.rolled .source,.rolled .reader,.rolled .grip,.staged .grip{display:none}
+.rolled .fold{transform:rotate(90deg)}
+.grip{width:15px;height:15px;position:absolute;bottom:0;right:0;touch-action:none;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--line) 51% 55%,transparent 56% 66%,var(--line) 67% 71%,transparent 72%)}
+.source{display:flex;flex:1;min-height:0;min-width:0}
+.page.compact{--sz:12px;--lh:20px}
+.page.compact .gutter{width:36px;padding-right:8px;font-size:11px}
+.page.compact :is(.editor,.gutter,.ink){padding-top:14px}
+.page.compact .note-reader{font-size:14px;padding:15px 19px 25px}
+.page.compact .note-reader h1{font-size:21px}
+.page.compact .note-reader h2{font-size:17px;margin-top:.8em}
+.page.compact .note-reader pre{padding:8px 12px;font-size:12px}
+@media(max-width:940px){#nav{width:190px}#deskname{display:none}#tabs button{padding:0 10px}}
+@media(max-width:780px){header button{font-size:0;gap:0;padding:0 7px}header .rule{margin:0 3px}#nav{width:175px}}
+@media(max-width:550px){header .rule,#prevpage,#nextpage{display:none}#tabs{width:100%}footer{font-size:11px}}
+
+@media(max-width:600px){
+  #layout{position:relative}
+  #nav{position:absolute;inset:0 auto 0 0;width:min(260px,82vw);background:var(--field);z-index:2;box-shadow:8px 0 24px #0003}
+  #nav button{min-height:36px}
+  header button{padding:0 5px}
+  .brand,#words{display:none}
+}

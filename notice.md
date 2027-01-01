@@ -28,3 +28,15 @@ Enigma, both Execute Software projects.
 No third-party source is vendored into this repository.  Source fetched by the
 managed pipeline into `.djinn/origin/` retains its own license, which is
 recorded there and is not relicensed by this notice.
+
+## Bibliotaph dependencies
+
+It follows
+[Lambda's design records in Antimatter](https://github.com/exec-software/exec-antimatter/tree/master/lambda/docs).
+The NIL Framework, Dimension, NIL Web, NIL WebView and Beholdd are
+separate Execute Software projects. GTK and WebKitGTK come from the host
+distribution. Each dependency retains its own license.
+
+The Hivemind file in the source tree is Bibliotaph's own request graph.
+Its [builder](scripts/assistant_graph.py) is included for editing and
+verification. The screenshots show the included demonstration files.

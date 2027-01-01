@@ -1,0 +1,61 @@
+/* Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+   SPDX-License-Identifier: MIT */
+#finder {
+  width: min(598px, 94vw);
+  max-width: 94vw;
+  height: min(490px, 86vh);
+  max-height: 94vh;
+  padding: 0;
+}
+#finder[open] { display: flex; flex-direction: column }
+.finder-heading { display: flex; align-items: center; padding: 13px 12px 12px 20px; gap: 10px }
+.finder-heading h3 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.finder-status { font-size: 12px; color: var(--dim) }
+.finder-input {
+  width: auto;
+  flex: none;
+  margin: 0 19px 14px;
+  height: 36px;
+  border: 1px solid var(--hair);
+  background: var(--tint);
+  font-size: 14px;
+}
+.finder-results { flex: 1; overflow: auto; border-top: 1px solid var(--hair); outline: none }
+.finder-results p { margin: 25px 20px; color: var(--dim); text-align: center }
+.finder-hit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 14px;
+  align-items: center;
+  padding: 11px 20px;
+  cursor: pointer;
+}
+.finder-hit:hover { background: var(--tint) }
+.finder-hit[aria-selected=true] { background: var(--active); box-shadow: inset 2px 0 var(--accent) }
+.finder-hit strong, .finder-hit small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.finder-hit strong { font-weight: 600 }
+.finder-hit small { color: var(--dim); max-width: 214px; font-size: 12px }
+.finder-preview {
+  grid-column: 1/-1;
+  color: var(--dim);
+  white-space: pre-wrap;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.finder-preview mark { background: var(--select); color: var(--ink) }
+.finder-hint {
+  padding: 11px 20px;
+  border-top: 1px solid var(--hair);
+  white-space: pre-wrap;
+  font-size: 12px;
+  color: var(--dim);
+}
+@media (max-width: 455px) {
+  .finder-heading { padding: 9px 7px 9px 14px; gap: 6px }
+  .finder-heading h3 { font-size: 16px }
+  .finder-input { margin-inline: 14px }
+  .finder-hit { padding-inline: 14px; column-gap: 8px }
+  .finder-hit small { max-width: 37vw; font-size: 11px }
+  .finder-hint { font-size: 11px; padding: 10px 14px }
+}

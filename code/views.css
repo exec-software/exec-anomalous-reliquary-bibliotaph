@@ -1,0 +1,70 @@
+/* Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+   SPDX-License-Identifier: MIT */
+#views{display:flex;height:100%;margin-right:7px}
+#views button{padding:0 12px;color:var(--dim)}
+#views [aria-pressed=true],#nearby[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent);color:var(--ink);background:var(--active)}
+#views [aria-pressed=true] svg,.linked #toggleWire,#connect svg{color:var(--mark)}
+#nav .backlink-title{margin:-5px 8px 5px 0;height:24px}
+#nav .backlink-title h2{margin-bottom:0}
+#nav #allBacks{width:32px;min-height:24px;padding:0;justify-content:center}
+#workspace{display:flex;flex:1;min-height:0;min-width:0;container-type:inline-size}
+#workspace.paired #pages{flex:0 0 var(--fraction)}
+.paired .page .grip,.paired .page .fold{display:none}
+.paired .page .framebar,#companion .framebar{cursor:default}
+#companion{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--hair)}
+#companion .framebar{padding-left:6px}
+#wire,#graphStats{font-size:12px;color:var(--dim)}
+#wire{white-space:nowrap}
+#divider{position:relative;flex:0 0 15px;background:var(--tint);cursor:col-resize;touch-action:none}
+#divider:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+#divider::before{content:"";position:absolute;top:17px;width:100%;border-top:1px dashed var(--line)}
+.linked #divider::before{border-top:1px solid var(--mark)}
+#divider::after{content:"";position:absolute;top:14px;left:0;width:5px;height:5px;border-radius:50%;border:1px solid var(--line);
+  background:var(--field);box-shadow:8px 0 0 -1px var(--field),8px 0 0 0 var(--line)}
+.linked #divider::after{background:var(--accent);border-color:var(--mark);box-shadow:8px 0 0 -1px var(--accent),8px 0 0 0 var(--mark)}
+#offline,#noNodes{margin:auto;max-width:32ch;text-align:center;color:var(--dim);line-height:1.6}
+#neuron{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#graphTools,#graphStats{display:flex;align-items:center;gap:3px;padding:8px 12px;flex:none}
+#graphTools{border-bottom:1px solid var(--hair)}
+#graphTools input{width:31%;min-width:40px;max-width:230px;background:var(--tint);height:29px}
+#graphTools button{padding:0 8px;min-height:29px}
+#zoomOut,#zoomIn{font-size:17px}
+#graphStats{border-top:1px solid var(--hair)}
+#nodeHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+#tally{white-space:nowrap}
+#network{display:block;flex:1;min-height:0;width:100%;height:100%;outline:0;touch-action:none;cursor:grab;
+  background:radial-gradient(ellipse at center,transparent 45%,var(--vignette)),
+    radial-gradient(circle,var(--hair) .75px,transparent .9px) 0 0/20px 20px,var(--field)}
+#network:active{cursor:grabbing}
+#network line{stroke:var(--dim);stroke-width:1.25;stroke-opacity:.8}
+#network line.hot{stroke:var(--mark);stroke-opacity:1;stroke-width:2}
+#network marker path{fill:var(--dim);stroke:none}
+#network g{outline:none;cursor:pointer;stroke:none}
+#network g.faint{opacity:.28}
+#network .ring{fill:transparent;stroke:none}
+#network .dot{fill:var(--field);stroke:var(--ink);stroke-width:2}
+#network .on-desk .dot{fill:var(--ink)}
+#network .here .dot,#network .match .dot{fill:var(--accent);stroke:var(--mark)}
+#network .here .ring,#network .match .ring{fill:var(--active);stroke:var(--accent);stroke-width:1}
+#network text{font:15px "Noto Sans",system-ui;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:5px;stroke-linejoin:round}
+#network .here text,#network .match text{fill:var(--mark);font-weight:650}
+#network .dense:not(.match) text{display:none}
+#noNodes{position:absolute;inset:0;height:fit-content;pointer-events:none}
+@container(max-width:640px){
+  #workspace.paired #pages{flex-basis:var(--fraction)}
+  #divider{cursor:row-resize}
+  #divider::before{width:16px;left:18px;top:7px;transform:rotate(90deg)}
+  #divider::after{left:22px;top:0;transform:rotate(90deg);transform-origin:3px 3px}
+}
+@media(max-width:1100px){#deskname{display:none}#views button{padding:0 8px}header{gap:1px}.rule{margin:0 4px}}
+@media(max-width:940px){#views button,#browse,#arrange,#plugins{font-size:0;gap:0}#views{margin:0}}
+@media(max-width:720px){#nodeHint{display:none}#wire{font-size:11px}#graphTools{padding:6px 4px}#graphTools button{padding:0 6px}}
+@media(max-width:455px){#saveas,#find,#arrange,#prevpage,#nextpage,.brand{display:none}header button{padding:0 4px}}
+#workspace.vertical{flex-direction:column}
+
+.paired .slim.prose{--sz:13px;--lh:22px}
+.paired .slim .gutter{width:38px;padding-right:8px;font-size:11px}
+.paired .slim .editor,.paired .slim .ink{padding-right:12px}
+#workspace.vertical #divider{cursor:row-resize}
+#workspace.vertical #graphStats{padding:3px 7px}
+#workspace.vertical #graphTools{padding:3px 6px}

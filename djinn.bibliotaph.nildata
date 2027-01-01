@@ -4,8 +4,9 @@ object
   name is "bibliotaph"
   version is "v1-rc.1"
   tags is an array
-    item is "matrix"
     item is "ny"
+    item is "matrix"
+    item is "hivemind"
   end array
   areas is an array
     item is "code"
@@ -13,6 +14,29 @@ object
     item is "logs"
   end array
   build is an object
+    driver is "project"
+    licenseFile is "license"
+    versionFile is "version"
+    command is an array
+      item is "./scripts/build.sh"
+      item is "build"
+    end array
+    test is an array
+      item is "./scripts/build.sh"
+      item is "test"
+    end array
+    packageFiles is an array
+      item is "code"
+      item is "docs"
+      item is "examples"
+      item is "plugins"
+      item is "scripts"
+      item is "tests"
+      item is "bibliotaph"
+      item is "nil.project.nildata"
+      item is "readme.md"
+      item is "notice.md"
+    end array
     output is "djinn-void"
     install is "djinn-runtime"
     inSourceDebug is "code"

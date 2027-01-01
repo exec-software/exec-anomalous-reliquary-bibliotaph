@@ -1,0 +1,11 @@
+<!-- Copyright (C) MMVIII - MMXXVII Execute Software.  All rights reserved.
+     SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Bibliotaph</title>
+  <circle cx="64" cy="64" r="60" fill="#2a2826"/>
+  <g fill="none" stroke="#e8e5e0" stroke-width="5" stroke-linecap="square">
+    <path d="M25 36q21-4 39 8 18-12 39-8v55q-21-4-39 7-18-11-39-7zM64 45v52"/>
+    <path d="M36 50l16 3m-16 9 16 3m-16 9 16 3" stroke-width="3"/>
+  </g>
+  <path fill="#c44e3a" d="M76 37q7-3 15-3v38l-7-6-8 8z"/>
+</svg>
